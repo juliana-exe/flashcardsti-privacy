@@ -10,6 +10,7 @@ export default [
     frente: 'Notação Big-O — Complexidade de Algoritmos',
     verso: 'Descreve o comportamento assintótico do tempo ou espaço de um algoritmo em relação ao tamanho da entrada n.\nHierarquia crescente: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ) < O(n!).\nExemplos: busca binária O(log n), ordenação por comparação ótima O(n log n), bubble sort O(n²), subsets O(2ⁿ). Pior caso mais relevante para concursos.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_002',
@@ -18,6 +19,7 @@ export default [
     frente: 'Pilha (Stack) — Estrutura de Dados',
     verso: 'Estrutura LIFO (Last In, First Out). Operações principais: push (insere no topo), pop (remove do topo), peek/top (consulta o topo), isEmpty.\nComplexidade: push e pop O(1). Implementações: array com ponteiro de topo ou lista encadeada.\nAplicações: chamadas de funções (call stack), avaliação de expressões postfix, undo/redo, DFS iterativo, balanceamento de parênteses.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_003',
@@ -26,6 +28,7 @@ export default [
     frente: 'Fila (Queue) — Estrutura de Dados',
     verso: 'Estrutura FIFO (First In, First Out). Operações: enqueue (insere no final), dequeue (remove do início), front (consulta o primeiro), isEmpty.\nComplexidade: O(1) com implementação circular ou lista encadeada.\nVariantes: Deque (Double-Ended Queue — inserção/remoção em ambas as extremidades), Fila de Prioridade (heap — O(log n) para inserção/remoção).\nAplicações: BFS, filas de processos, buffer de rede, caches LRU.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_004',
@@ -34,6 +37,7 @@ export default [
     frente: 'Lista Encadeada — Tipos e Operações',
     verso: '• Simples: cada nó tem dado + ponteiro para próximo. Inserção/remoção O(1) no início; busca O(n).\n• Dupla: ponteiro para próximo e anterior. Facilita percurso reverso e remoção O(1) dado o nó.\n• Circular: último nó aponta para o primeiro.\nVantagem sobre array: tamanho dinâmico, inserção/remoção O(1) sem movimentação.\nDesvantagem: sem acesso aleatório O(1); uso extra de memória para ponteiros.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_005',
@@ -42,6 +46,7 @@ export default [
     frente: 'Árvore Binária de Busca (BST)',
     verso: 'Cada nó tem no máximo 2 filhos. Propriedade: todos os nós da subárvore esquerda têm chave menor; subárvore direita, maior.\nOperações: busca, inserção, remoção — O(h) onde h é a altura. Pior caso (árvore degenerada): O(n). Médio: O(log n).\nPercursos: in-ordem (esquerda-raiz-direita) gera sequência ordenada; pré-ordem (raiz-esquerda-direita); pós-ordem (esquerda-direita-raiz).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_006',
@@ -50,6 +55,7 @@ export default [
     frente: 'Árvore AVL — Balanceamento',
     verso: 'BST autobalanceada. Para cada nó, o fator de balanceamento (altura subárvore esquerda − direita) deve ser -1, 0 ou +1.\nQuando desequilibrada após inserção/remoção, aplica rotações: simples à esquerda, simples à direita, dupla esquerda-direita, dupla direita-esquerda.\nGarante O(log n) para busca, inserção e remoção. Mais rígida que árvore rubro-negra (mais rotações, melhor para buscas frequentes).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_007',
@@ -58,6 +64,7 @@ export default [
     frente: 'Tabela Hash — Funcionamento',
     verso: 'Estrutura de busca com acesso médio O(1). Função hash mapeia chave → índice no array. Colisões tratadas por:\n• Encadeamento (chaining): lista encadeada em cada slot.\n• Endereçamento aberto: sondagem linear, quadrática ou hash duplo para próximo slot livre.\nFator de carga (α = n/m): quanto maior, mais colisões. Rehashing quando α ultrapassa threshold (0.7 típico).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_008',
@@ -66,6 +73,7 @@ export default [
     frente: 'Ordenação: Bubble Sort e Insertion Sort',
     verso: '• Bubble Sort: compara pares adjacentes e troca, bolhando o maior para o fim. O(n²) pior/médio, O(n) melhor (otimizado). Estável. Simples, ineficiente.\n• Insertion Sort: insere cada elemento na posição correta da parte já ordenada. O(n²) pior, O(n) melhor (lista quase ordenada). Estável. Excelente para listas pequenas ou quase ordenadas. Usado em híbridos (TimSort, Introsort).',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_009',
@@ -74,6 +82,7 @@ export default [
     frente: 'Merge Sort e Quick Sort',
     verso: '• Merge Sort: divide ao meio recursivamente, funde partes ordenadas. O(n log n) sempre. Estável. Requer O(n) espaço extra. Bom para listas encadeadas, dados externos.\n• Quick Sort: pivô divide array em menores/maiores. O(n log n) médio, O(n²) pior (pivô ruim). In-place. Não estável. Na prática mais rápido que Merge Sort (cache friendly). Pivot aleatório ou Mediana-de-3 melhora pior caso.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_010',
@@ -82,6 +91,7 @@ export default [
     frente: 'Heap Sort e Heap Binário',
     verso: '• Heap Binário: árvore binária completa onde o pai é sempre maior (max-heap) ou menor (min-heap) que os filhos. Armazenado em array: filhos de i estão em 2i+1 e 2i+2.\n• Heapify: O(log n). Build-heap: O(n). Extração min/max: O(log n).\n• Heap Sort: constrói max-heap, extrai máximo n vezes → array ordenado. O(n log n) sempre, in-place. Não estável. Menos usado por baixo desempenho de cache.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_011',
@@ -90,6 +100,7 @@ export default [
     frente: 'Grafos — Representações e Terminologia',
     verso: 'Grafo G = (V, E). V = vértices, E = arestas.\n• Direcionado (dígrafo): arestas com sentido.\n• Não-direcionado: arestas bidirecionais.\n• Ponderado: arestas com pesos.\nRepresentações:\n• Matriz de adjacência: O(V²) espaço. Consulta aresta O(1). Bom para grafos densos.\n• Lista de adjacência: O(V + E) espaço. Melhor para grafos esparsos. Padrão em BFS/DFS.\nConceitos: grau, caminho, ciclo, grafo conexo, componente conexa.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_012',
@@ -98,6 +109,7 @@ export default [
     frente: 'BFS vs. DFS em Grafos',
     verso: '• BFS (Breadth-First Search): explora nível por nível usando fila. O(V+E). Encontra caminho mínimo em grafos NÃO ponderados. Detecta ciclos, verifica bipartismo.\n• DFS (Depth-First Search): explora o mais fundo possível usando pilha (recursão ou explícita). O(V+E). Usos: ordenação topológica, componentes fortemente conexas (Tarjan, Kosaraju), detecção de ciclos.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_013',
@@ -106,6 +118,7 @@ export default [
     frente: 'Dijkstra — Caminho Mínimo',
     verso: 'Algoritmo de caminho mínimo de fonte única em grafos ponderados com arestas de peso NÃO-negativo.\nUsa fila de prioridade (min-heap). Complexidade: O((V + E) log V) com heap binário.\nNão funciona com pesos negativos (usar Bellman-Ford: O(VE)). Relaxamento de arestas: atualiza distância se caminho via vizinho for menor.\nAplicações: GPS, roteamento de redes (OSPF), menor custo em jogos.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_014',
@@ -114,6 +127,7 @@ export default [
     frente: 'Programação Orientada a Objetos — Pilares',
     verso: '• Encapsulamento: protege estado interno via modificadores de acesso (private, protected, public). Interface pública bem definida.\n• Herança: classe filha herda atributos e métodos da pai. Reutilização de código; relação "é-um".\n• Polimorfismo: mesmo método se comporta de formas diferentes. Sobrescrita (override) e sobrecarga (overload).\n• Abstração: modela a realidade expondo apenas o essencial. Classes abstratas e interfaces.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_015',
@@ -122,6 +136,7 @@ export default [
     frente: 'Java — Conceitos Fundamentais',
     verso: '• Compilado para bytecode (.class), executado pela JVM (portável — WORA).\n• Tipagem estática, fortemente tipada. Gerenciamento de memória via Garbage Collector.\n• Tipos primitivos: int, long, double, boolean, char (não são objetos).\n• Autoboxing: conversão automática entre primitivos e wrappers (Integer, Double).\n• Interface: contrato sem implementação (padrão); desde Java 8, métodos default. Abstrato: parcialmente implementado.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_016',
@@ -130,6 +145,7 @@ export default [
     frente: 'Python — Características da Linguagem',
     verso: '• Interpretada, dinamicamente tipada, multiparadigma (procedural, OO, funcional).\n• Indentação obrigatória como delimitador de blocos.\n• Tipos imutáveis: int, float, str, tuple. Mutáveis: list, dict, set.\n• Compreensão de lista: [x*2 for x in range(10) if x%2==0].\n• GIL (Global Interpreter Lock): impede múltiplas threads Python executarem bytecode simultaneamente. CPython.  \n• Usos principais: scripts, data science (NumPy, pandas), ML (TensorFlow, PyTorch), web (Django, FastAPI).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_017',
@@ -138,6 +154,7 @@ export default [
     frente: 'Recursão e Memoização',
     verso: '• Recursão: função que chama a si mesma. Requer caso base (para a recursão) e caso recursivo. Usa call stack; risco de stack overflow para n grande.\n• Memoização: cache de resultados de subproblemas já calculados (top-down DP). Transforma recursão exponencial em polinomial.\nExemplo clássico: Fibonacci sem memo O(2ⁿ) → com memo O(n). Bibliotecas: Python functools.lru_cache, @cache.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_018',
@@ -146,6 +163,7 @@ export default [
     frente: 'Programação Dinâmica (DP)',
     verso: 'Técnica para resolver problemas com subproblemas sobrepostos e subestrutura ótima.\n• Top-down (memoização): recursão com cache.\n• Bottom-up (tabulação): preenche tabela iterativamente da menor para a maior subproblem.\nProblemas clássicos: Fibonacci, knapsack 0/1, LCS (Longest Common Subsequence), LIS (Longest Increasing Subsequence), coin change, edit distance.\nComplexidade normalmente polinomial (vs. exponencial na recursão ingênua).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_019',
@@ -154,6 +172,7 @@ export default [
     frente: 'Algoritmos de Busca — Linear e Binária',
     verso: '• Busca Linear: percorre elemento por elemento. O(n). Funciona em qualquer array, inclusive não ordenado.\n• Busca Binária: divide o array ao meio repetidamente. Requer array ORDENADO. O(log n). Índice do meio: mid = low + (high-low)/2 (evita overflow).\nBusca binária em problemas de otimização: primeiro/último verdadeiro em predicado monotônico. Muito cobrada em concursos para localização em tabelas e índices.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_020',
@@ -162,6 +181,7 @@ export default [
     frente: 'Paradigmas de Programação',
     verso: '• Imperativo: descreve COMO fazer. Sequência de comandos que modificam estado. Ex: C, Pascal.\n• Orientado a Objetos (OOP): organiza código em objetos com estado e comportamento. Ex: Java, C++, Python.\n• Funcional: funções puras, imutabilidade, sem efeitos colaterais. Ex: Haskell, Erlang; elementos em Python, Java (streams), JavaScript.\n• Lógico: define fatos e regras; motor de inferência resolve consultas. Ex: Prolog.\n• Multiparadigma: Python, JavaScript, Scala, Kotlin.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_021',
@@ -170,6 +190,7 @@ export default [
     frente: 'Árvore Rubro-Negra (Red-Black Tree)',
     verso: 'BST autobalanceada com propriedades: cada nó é vermelho ou preto; raiz é preta; folhas NIL são pretas; filho de vermelho é preto; todos os caminhos raiz-folha têm mesmo número de nós pretos (black height).\nGarante altura O(log n). Inserção/remoção com recoloração + rotações.\nUsada em: std::map (C++), TreeMap (Java), mmap do kernel Linux, intervalos temporais no nginx.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_022',
@@ -178,6 +199,7 @@ export default [
     frente: 'Tipos Abstratos de Dados (TAD)',
     verso: 'Modelo matemático que especifica um conjunto de dados e as operações permitidas sobre eles, independente da implementação.\nExemplos de TAD com implementações:\n• Lista → array ou lista encadeada.\n• Fila → array circular ou lista encadeada.\n• Pilha → array ou lista encadeada.\n• Dicionário → hash table ou BST.\nPrincípio: o usuário do TAD conhece apenas a interface (o "o quê"), não os detalhes internos (o "como").',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'lang_023',
@@ -186,6 +208,7 @@ export default [
     frente: 'JavaScript — Características Modernas (ES6+)',
     verso: '• Arrow functions: const f = (x) => x * 2. This léxico.\n• let/const: escopo de bloco (vs. var com escopo de função/hoisting).\n• Desestruturação: const {a, b} = obj; const [x] = arr.\n• Template literals: `Olá ${nome}`.\n• Promises e async/await: código assíncrono legível.\n• Modules (ESM): import/export.\n• Spread/rest: ...args, ...objeto.\nNão tipado (TypeScript adiciona tipagem estática).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_024',
@@ -194,6 +217,7 @@ export default [
     frente: 'Complexidade de Espaço',
     verso: 'Quantidade de memória adicional (além da entrada) que um algoritmo usa em função de n.\n• O(1) auxiliar: algoritmos in-place (ex: Bubble Sort, Selection Sort, dois ponteiros).\n• O(n): arrays auxiliares (ex: Merge Sort, BFS com fila de tamanho O(V)).\n• O(log n): pilha de recursão de busca binária ou QuickSort médio.\n• O(n²): matrizes de adjacência ou tabelas de DP bidimensionais.\nNa análise Big-O de espaço, considera-se espaço auxiliar, não a entrada.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_025',
@@ -202,6 +226,7 @@ export default [
     frente: 'Algoritmo Guloso (Greedy)',
     verso: 'Realiza a escolha localmente ótima a cada passo, esperando alcançar ótimo global. Não revisita decisões.\nCorridor de aplicação: problemas com propriedade de escolha gulosa e subestrutura ótima.\nExemplos: Dijkstra, Kruskal/Prim (MST), troco (coins), scheduling de intervalos (earliest deadline first), compressão Huffman.\nNem sempre ótimo: mochila 0/1 (precisa DP); troco com certas denominações não funciona com greedy.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_026',
@@ -210,6 +235,7 @@ export default [
     frente: 'Compiladores — Fases de Compilação',
     verso: 'Fases de um compilador:\n1. Análise Léxica (Lexer/Scanner): tokenização — identifica tokens (palavras-chave, identificadores, literais).\n2. Análise Sintática (Parser): verifica gramática; gera AST (Abstract Syntax Tree).\n3. Análise Semântica: verifica tipos, escopo, declarações.\n4. Geração de Código Intermediário: IR (ex: três endereços).\n5. Otimização: melhora IR (loop unrolling, inlining).\n6. Geração de Código: código de máquina ou bytecode.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_027',
@@ -218,6 +244,7 @@ export default [
     frente: 'Trie (Árvore de Prefixos)',
     verso: 'Árvore n-ária para armazenamento e busca de strings com prefixo comum. Cada nó representa um caractere; a raiz é vazia.\nOperações: inserção e busca em O(|s|) onde |s| é o comprimento da string.\nAplicações: autocompletar (Google Suggest), dicionários, verificação ortográfica, roteamento IP (longest prefix match).\nEspaço: O(ALPHABET × N) — Trie compacta (Patricia Trie / Radix Tree) reduz nós intermediários.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_028',
@@ -226,6 +253,7 @@ export default [
     frente: 'Union-Find (Disjoint Set Union)',
     verso: 'Estrutura para gerenciar conjuntos disjuntos com operações:\n• Find: retorna o representante do conjunto de um elemento.\n• Union: une dois conjuntos.\nOtimizações:\n• Union by Rank: une a árvore menor sob a maior.\n• Path Compression: encurta caminho na busca.\nCom ambas: praticamente O(1) amortizado (O(α(n)) — inversa de Ackermann).\nAplicações: Algoritmo de Kruskal (MST), componentes conexas, detecção de ciclos.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_029',
@@ -234,6 +262,7 @@ export default [
     frente: 'Árvore Geradora Mínima — Kruskal e Prim',
     verso: '• MST (Minimum Spanning Tree): subgrafo que conecta todos os vértices sem ciclos com menor soma de pesos.\n• Kruskal: ordena arestas por peso; adiciona aresta se não forma ciclo (Union-Find). O(E log E). Melhor para grafos esparsos.\n• Prim: cresce a árvore a partir de um vértice, sempre adicionando a aresta de menor peso para vértice não visitado. O((V+E) log V) com heap. Melhor para grafos densos.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_030',
@@ -242,6 +271,7 @@ export default [
     frente: 'Tratamento de Exceções — Try/Catch/Finally',
     verso: 'Mecanismo para lidar com erros em tempo de execução sem encerrar o programa.\n• try: bloco principal; se exceção ocorre, pula para catch.\n• catch (Exception e): captura e trata a exceção; pode ter múltiplos catch para tipos diferentes.\n• finally: executado SEMPRE (com ou sem exceção); usado para liberar recursos (close de arquivo, conexão DB).\nJava: checked exceptions (deve declarar/tratar); unchecked (RuntimeException). Python: try/except/else/finally.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
 
   // ── Questões de Concurso ──────────────────────────────────────────────────
@@ -252,6 +282,7 @@ export default [
     frente: 'TypeScript — Sistema de Tipos',
     verso: 'Superset tipado do JavaScript que compila para JS. Tipos principais: string, number, boolean, any, unknown, never, void, null, undefined.\nRecursos: interfaces, generics (T), union types (string | number), intersection types (A & B), type guards (typeof, instanceof), mapped types, conditional types.\nDecorators (DI framework). Structural typing ("duck typing" estático).\nCobrado em concursos recentes para desenvolvimento web moderno e Angular.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_032',
@@ -260,6 +291,7 @@ export default [
     frente: 'Go (Golang) — Concorrência com Goroutines',
     verso: 'Goroutines: threads leves gerenciadas pelo runtime Go (multiplexadas em OS threads via M:N scheduling). Custo inicial ~2KB de stack vs ~2MB de OS thread.\nChannels (chan): mecanismo tipado de comunicação entre goroutines. Sincronicos ou com buffer. CSP (Communicating Sequential Processes).\nselect: aguarda múltiplos canais. sync.Mutex e sync.WaitGroup para sincronização.\n"Don\'t communicate by sharing memory; share memory by communicating."',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_033',
@@ -268,6 +300,7 @@ export default [
     frente: 'Rust — Ownership e Borrow Checker',
     verso: 'Sistema de tipos único que garante memory safety sem garbage collector:\n• Ownership: cada valor tem um único owner; quando sai de escopo, memória liberada.\n• Move: atribuição transfere ownership (não copia).\n• Borrow: referências imutáveis (&T) ou mutáveis (&mut T). Regra: múltiplos borrows imutáveis OU um único mutável — nunca ambos.\nElimina: segfaults, dangling pointers, data races em tempo de compilação. Zero-cost abstractions.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_034',
@@ -276,6 +309,7 @@ export default [
     frente: 'Kotlin — Null Safety e Data Classes',
     verso: '• Null safety: tipos não-nulos por padrão. String não pode ser null. String? pode. Operador ?: (Elvis), ?. (safe call), !! (force unwrap).\n• Data classes: geram automaticamente equals(), hashCode(), toString(), copy().\n• Coroutines: concorrência assíncrona com suspend fun, leve como goroutines.\n• Extension functions: adiciona métodos a classes existentes sem herança.\n• Interoperável 100% com Java. Linguagem oficial Android desde 2017.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_035',
@@ -284,6 +318,7 @@ export default [
     frente: 'WebAssembly (WASM)',
     verso: 'Formato binário de instrução de baixo nível para máquina virtual baseada em pilha, executável em browsers com desempenho próximo ao nativo. Linguagens → WASM: C/C++ (Emscripten), Rust (wasm-pack), Go, AssemblyScript.\nNão substitui JavaScript: complementa para tarefas computacionalmente intensivas (codecs, CAD, ML, games). WASI (System Interface) permite executar WASM fora do browser (servidor, edge computing).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_036',
@@ -292,6 +327,7 @@ export default [
     frente: 'Python — GIL e Multiprocessing',
     verso: 'GIL (Global Interpreter Lock): mutex no CPython que impede múltiplas threads de executar bytecode Python simultaneamente. Torna threads inúteis para CPU-bound (mas ok para I/O-bound). Solução para CPU-bound:\n• multiprocessing: múltiplos processos Python, cada um com GIL próprio.\n• concurrent.futures.ProcessPoolExecutor.\n• Alternativas sem GIL: Jython (JVM), PyPy (experimental), Python 3.13+ (GIL opcional — PEP 703).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'lang_037',
@@ -300,6 +336,7 @@ export default [
     frente: 'Java — Streams e Lambdas (Java 8+)',
     verso: 'Streams: pipeline de operações sobre coleções, lazy (intermediárias) e eager (terminais).\nOperações intermediárias (lazy): filter(), map(), flatMap(), sorted(), distinct(), limit(), peek().\nOperações terminais (disparam execução): collect(), forEach(), reduce(), count(), findFirst(), anyMatch().\nLambda: (params) -> body; implementa interface funcional (um método abstrato). Method reference: Class::method. Parallel stream com parallelStream() — cuidado com shared state.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_038',
@@ -308,6 +345,7 @@ export default [
     frente: 'Algoritmos de Compressão — LZ77 e Huffman',
     verso: 'LZ77 (Lempel-Ziv): compressão baseada em dicionário. Substitui ocorrências repetidas de dados por referências a uma janela deslizante anterior. Base do gzip, deflate, zstd.\nHuffman: compressão de entropia. Atribui códigos mais curtos a símbolos mais frequentes. Base do JPEG (tabelas Huffman), DEFLATE (combina LZ77 + Huffman).\nZstandard (zstd): moderno, alta taxa de compressão + velocidade. LZ4: ultra-rápido. Brotli: melhor para HTTP.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'lang_039',
@@ -316,6 +354,7 @@ export default [
     frente: 'Padrão Iterator',
     verso: 'Fornece forma de acessar sequencialmente elementos de uma coleção sem expor sua representação interna. Interface: hasNext(), next(). Implementações em Java: Iterator<T>, ListIterator<T>, for-each (usa Iterable<T>).\nPython: protocolo de iteração com __iter__ e __next__. Generators (yield): criam iteradores lazy sem materializar toda a coleção.\nAplicações: percorrer árvores, grafos, streams de dados infinitos.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'lang_040',
@@ -324,5 +363,6 @@ export default [
     frente: 'Complexidade Amortizada — ArrayList',
     verso: 'ArrayList dobra capacidade quando cheia (redimensionamento). Operação add() é O(n) quando ocorre redimensionamento.\nAnálise amortizada: sequência de n operações add() tem custo total O(n) — em média O(1) por operação.\nMétodo agregado: n insertions + redimensionamentos cumulativos = n + n/2 + n/4 + ... ≤ 2n = O(n).\nAnálise por potencial: cada add "paga" por si e deposita crédito para futuro redimensionamento.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
 ];

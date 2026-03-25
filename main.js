@@ -283,7 +283,7 @@ const FlashCard = React.memo(function FlashCard({ card, onSwipeRight, onSwipeLef
 // ─────────────────────────────────────────────────────────────────────────────
 //  COMPONENTE: Modal de Filtros
 // ─────────────────────────────────────────────────────────────────────────────
-function FilterModal({ visible, onClose, bancas, materias, onToggleBanca, onToggleMateria, onClear }) {
+function FilterModal({ visible, onClose, bancas, materias, niveis, onToggleBanca, onToggleMateria, onToggleNivel, onClear }) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -331,6 +331,27 @@ function FilterModal({ visible, onClose, bancas, materias, onToggleBanca, onTogg
                     onPress={() => onToggleMateria(m)}
                   >
                     <Text style={[styles.chipText, active && styles.chipTextActive]}>{m}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Nível */}
+            <Text style={[styles.filterGroupLabel, { marginTop: 22 }]}>NÍVEL DO CONCURSO</Text>
+            <View style={[styles.chipsRow, { marginBottom: 8 }]}>
+              {['Médio', 'Superior'].map((n) => {
+                const active = niveis.has(n);
+                const activeStyle = n === 'Superior'
+                  ? { backgroundColor: C.purpleDim, borderColor: C.purpleBorder }
+                  : { backgroundColor: C.neonDim, borderColor: C.neonBorder };
+                const activeTextColor = n === 'Superior' ? C.purpleLight : C.neon;
+                return (
+                  <TouchableOpacity
+                    key={n}
+                    style={[styles.chip, active && activeStyle]}
+                    onPress={() => onToggleNivel(n)}
+                  >
+                    <Text style={[styles.chipText, active && { color: activeTextColor }]}>{n}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -459,6 +480,7 @@ function App() {
   const layout = useLayout();
   const [bancaFilter,    setBancaFilter]   = useState(new Set());
   const [materiaFilter,  setMateriaFilter] = useState(new Set());
+  const [nivelFilter,    setNivelFilter]   = useState(new Set());
   const [reviewOnly,     setReviewOnly]    = useState(false);
   const [showFilters,    setShowFilters]   = useState(false);
   const [buttonsVisible, setButtonsVisible] = useState(true);
@@ -502,9 +524,10 @@ function App() {
       .then(([rawProgress, rawFilters]) => {
         if (rawProgress) setProgress(JSON.parse(rawProgress));
         if (rawFilters) {
-          const { bancas, materias } = JSON.parse(rawFilters);
+          const { bancas, materias, niveis } = JSON.parse(rawFilters);
           if (bancas)   setBancaFilter(new Set(bancas));
           if (materias) setMateriaFilter(new Set(materias));
+          if (niveis)   setNivelFilter(new Set(niveis));
         }
       })
       .catch(() => {})
@@ -523,16 +546,18 @@ function App() {
     AsyncStorage.setItem(STORAGE_FILTERS_KEY, JSON.stringify({
       bancas: [...bancaFilter],
       materias: [...materiaFilter],
+      niveis: [...nivelFilter],
     })).catch(() => {});
-  }, [bancaFilter, materiaFilter, loaded]);
+  }, [bancaFilter, materiaFilter, nivelFilter, loaded]);
 
   // Cards filtrados — apenas banca e matéria (estável, não depende de progress)
   const filteredCards = useMemo(() =>
     CARDS.filter((c) =>
       (bancaFilter.size   === 0 || bancaFilter.has(c.banca)) &&
-      (materiaFilter.size === 0 || materiaFilter.has(c.materia))
+      (materiaFilter.size === 0 || materiaFilter.has(c.materia)) &&
+      (nivelFilter.size   === 0 || nivelFilter.has(c.nivel))
     ),
-    [bancaFilter, materiaFilter]
+    [bancaFilter, materiaFilter, nivelFilter]
   );
 
   // No modo Só Revisar usa o snapshot capturado ao entrar (lista fixa);
@@ -651,9 +676,18 @@ function App() {
     });
   }, []);
 
+  const handleToggleNivel = useCallback((n) => {
+    setNivelFilter((prev) => {
+      const next = new Set(prev);
+      next.has(n) ? next.delete(n) : next.add(n);
+      return next;
+    });
+  }, []);
+
   const handleClearFilters = useCallback(() => {
     setBancaFilter(new Set());
     setMateriaFilter(new Set());
+    setNivelFilter(new Set());
     setReviewOnly(false);
     setReviewSnapshot([]);
     setReviewQueue([]);
@@ -691,7 +725,7 @@ function App() {
 
   const isFinished = remaining.length === 0 && orderedCards.length > 0;
   const noCards    = orderedCards.length === 0;
-  const filtersOn  = bancaFilter.size > 0 || materiaFilter.size > 0 || reviewOnly;
+  const filtersOn  = bancaFilter.size > 0 || materiaFilter.size > 0 || nivelFilter.size > 0 || reviewOnly;
   const cardIndex  = orderedCards.length - remaining.length;
 
   // Limita altura do card ao espaço real disponível (evita overlap com barra de progresso)
@@ -854,6 +888,17 @@ function App() {
                 <Text style={styles.pillText}>{m}  ✕</Text>
               </TouchableOpacity>
             ))}
+            {[...nivelFilter].map((n) => (
+              <TouchableOpacity
+                key={n}
+                style={[styles.pill, n === 'Superior' ? styles.pillPurple : styles.pillNeon]}
+                onPress={() => handleToggleNivel(n)}
+              >
+                <Text style={[styles.pillText, n === 'Superior' ? styles.pillTextPurple : styles.pillTextNeon]}>
+                  {n}  ✕
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
         )}
 
@@ -910,8 +955,10 @@ function App() {
         onClose={() => setShowFilters(false)}
         bancas={bancaFilter}
         materias={materiaFilter}
+        niveis={nivelFilter}
         onToggleBanca={handleToggleBanca}
         onToggleMateria={handleToggleMateria}
+        onToggleNivel={handleToggleNivel}
         onClear={handleClearFilters}
       />
     </GestureHandlerRootView>
@@ -1056,9 +1103,13 @@ const styles = StyleSheet.create({
     backgroundColor: C.neonDim, borderWidth: 1, borderColor: C.neonBorder,
     borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4,
   },
-  pillRed: { backgroundColor: C.redDim, borderColor: C.redBorder },
-  pillText: { fontSize: 11, color: C.neon, fontWeight: '700' },
-  pillTextRed: { color: C.red },
+  pillRed:        { backgroundColor: C.redDim,    borderColor: C.redBorder },
+  pillNeon:       { backgroundColor: C.neonDim,   borderColor: C.neonBorder },
+  pillPurple:     { backgroundColor: C.purpleDim, borderColor: C.purpleBorder },
+  pillText:       { fontSize: 11, color: C.neon,       fontWeight: '700' },
+  pillTextRed:    { color: C.red },
+  pillTextNeon:   { color: C.neon },
+  pillTextPurple: { color: C.purpleLight },
 
   // ── DECK AREA ─────────────────────────────────────────────────────────────
   deckArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },

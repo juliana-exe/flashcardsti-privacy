@@ -11,6 +11,7 @@ export default [
     verso:
       'Garantias de confiabilidade em transações:\n\n• Atomicidade — tudo ou nada.\n• Consistência — estados sempre válidos.\n• Isolamento — transações independentes.\n• Durabilidade — dados persistem após commit.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'bd_002',
@@ -20,6 +21,7 @@ export default [
     verso:
       '• 1FN: atributos atômicos, sem grupos repetidos.\n• 2FN: 1FN + sem dependência parcial da chave primária (válido para chaves compostas).\n• 3FN: 2FN + sem dependência transitiva (atributo não-chave → não-chave).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_003',
@@ -29,6 +31,7 @@ export default [
     verso:
       'Estrutura de dados balanceada usada em bancos relacionais para acelerar buscas. Mantém dados ordenados em nós com múltiplas chaves. Eficiente para buscas por igualdade (=), faixa (BETWEEN, >, <) e ORDER BY. Padrão no PostgreSQL, MySQL e Oracle.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_004',
@@ -38,6 +41,7 @@ export default [
     verso:
       '• INNER JOIN — apenas registros com match em ambas as tabelas.\n• LEFT JOIN — todos da esquerda + match da direita (NULL onde não há).\n• RIGHT JOIN — inverso do LEFT.\n• FULL OUTER JOIN — todos de ambas, NULL onde sem correspondência.\n• CROSS JOIN — produto cartesiano.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_005',
@@ -47,6 +51,7 @@ export default [
     verso:
       '• Chave-Valor: Redis, DynamoDB — acesso ultrarrápido por chave.\n• Documento: MongoDB, Firestore — JSON/BSON flexível.\n• Colunar: Cassandra, HBase — alto volume, analytics.\n• Grafo: Neo4j — relacionamentos complexos.\n\nSacrifício do ACID em favor de escalabilidade (BASE/CAP).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_006',
@@ -55,6 +60,7 @@ export default [
     frente: 'Transação SQL — COMMIT e ROLLBACK',
     verso: 'Uma transação é uma unidade lógica de trabalho. BEGIN/START TRANSACTION inicia; COMMIT confirma permanentemente as alterações; ROLLBACK desfaz tudo desde o BEGIN.\nSAVEPOINT cria pontos intermediários para ROLLBACK parcial. Em auto-commit (comportamento padrão), cada DML é uma transação implícita.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'bd_007',
@@ -63,6 +69,7 @@ export default [
     frente: 'Chave Primária vs. Chave Estrangeira',
     verso: '• Chave Primária (PK): identifica unicamente cada linha. Não pode ser NULL. Pode ser simples ou composta.\n• Chave Estrangeira (FK): coluna que referencia a PK de outra tabela. Garante integridade referencial. Ações ON DELETE/UPDATE: CASCADE, SET NULL, RESTRICT, NO ACTION.\nÁmbitos: UNIQUE + NOT NULL implícitos na PK.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'bd_008',
@@ -71,6 +78,7 @@ export default [
     frente: 'Stored Procedure vs. Função (Function)',
     verso: '• Stored Procedure: bloco de código armazenado no banco, executado com CALL/EXEC. Pode retornar múltiplos result sets, não retorna valor diretamente, pode ter efeitos colaterais (DML, DDL em alguns SGBDs).\n• Function: retorna obrigatoriamente um valor. Pode ser usada em SELECT. Em geral não pode ter commits/rollbacks internos (determinística).\nTriggers chamam funções em eventos DML.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_009',
@@ -79,6 +87,7 @@ export default [
     frente: 'VIEW — Visão do Banco de Dados',
     verso: 'Consulta armazenada que se comporta como uma tabela virtual. Usos: simplificar queries complexas, controlar acesso (expõe apenas colunas autorizadas), abstração de esquema.\nMaterialized View (PostgreSQL, Oracle): resultado físico armazenado e atualizado periódica ou manualmente; muito mais rápida para relatórios.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_010',
@@ -87,6 +96,7 @@ export default [
     frente: 'Trigger (Gatilho)',
     verso: 'Procedimento executado automaticamente pelo SGBD em resposta a eventos DML (INSERT, UPDATE, DELETE) em uma tabela ou view.\nTipos: BEFORE/AFTER/INSTEAD OF × INSERT/UPDATE/DELETE. Nível de linha (FOR EACH ROW) ou declaração. Usos: auditoria, validação de dados, replicação, atualização de tabelas relacionadas.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_011',
@@ -95,6 +105,7 @@ export default [
     frente: 'Isolamento de Transações — Níveis',
     verso: 'Do menor para o maior isolamento:\n1. READ UNCOMMITTED: vê dados ainda não confirmados (dirty read).\n2. READ COMMITTED: vê apenas dados confirmados (padrão em muitos SGBDs).\n3. REPEATABLE READ: mesmas leituras dentro da transação; evita non-repeatable reads.\n4. SERIALIZABLE: máximo isolamento; equivale a execução serial.\nProblemas mitigados: dirty read, non-repeatable read, phantom read.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_012',
@@ -103,6 +114,7 @@ export default [
     frente: 'Forma Normal de Boyce-Codd (BCNF)',
     verso: 'Versão reforçada da 3FN: para toda dependência funcional X → Y não trivial, X deve ser superchave. Elimina anomalias residuais da 3FN em relações com múltiplas chaves candidatas sobrepostas.\nNem toda relação pode ser decomposta em BCNF preservando dependências funcionais sem perdas de dados.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_013',
@@ -111,6 +123,7 @@ export default [
     frente: 'OLTP vs. OLAP',
     verso: '• OLTP (Online Transaction Processing): otimizado para transações curtas, alta concorrência, DML frequente. Ex: sistemas de ERP, e-commerce. Modelo normalizado.\n• OLAP (Online Analytical Processing): otimizado para consultas complexas, grandes volumes, leitura intensiva. Ex: BI, Data Warehouse. Modelo dimensional (estrela, floco de neve).\nETL transfere dados OLTP → OLAP.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_014',
@@ -119,6 +132,7 @@ export default [
     frente: 'Data Warehouse e Esquema Estrela',
     verso: 'Data Warehouse: repositório central de dados históricos integrados de múltiplas fontes para suporte à decisão.\nEsquema Estrela: tabela fato central (métricas/medidas) ligada a tabelas dimensão desnormalizadas (tempo, produto, cliente). Consultas analíticas simples e rápidas.\nEsquema Floco-de-Neve: dimensões normalizadas, mais complexo mas economiza espaço.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_015',
@@ -127,6 +141,7 @@ export default [
     frente: 'MongoDB — Conceitos Básicos',
     verso: 'SGBD de documentos NoSQL. Armazena documentos BSON (Binary JSON) em collections (análogo a tabelas). Schema-free (flexível).\nOperações CRUD: insertOne/insertMany, findOne/find (com filtros), updateOne/updateMany ($set, $inc), deleteOne.\nAgregação: pipeline com $match, $group, $sort, $project. Índices em campos com createIndex(). Suporte a transações ACID desde versão 4.0.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_016',
@@ -135,6 +150,7 @@ export default [
     frente: 'Redis — Banco de Dados em Memória',
     verso: 'SGBD in-memory de alto desempenho, chave-valor. Tipos de dados: String, List, Set, Sorted Set (ZSet), Hash, Stream.\nUsos: cache de sessões, contadores em tempo real, filas (List), leaderboards (ZSet), pub/sub.\nPersistência opcional: RDB (snapshots) ou AOF (log de operações).\nLatência sub-milissegundo; cluster com Redis Sentinel (HA) e Redis Cluster (sharding).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_017',
@@ -143,6 +159,7 @@ export default [
     frente: 'Particionamento de Tabelas',
     verso: 'Divide uma tabela grande em partes menores (partições) que podem ser distribuídas.\n• Horizontal (sharding): divide por linhas (ex: por faixa de data, por hash de ID).\n• Vertical: divide por colunas.\nBenefícios: melhora performance de queries, facilita manutenção (archiving), paralelismo.\nPostgreSQL: PARTITION BY RANGE/LIST/HASH. MySQL: RANGE, LIST, HASH, KEY.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_018',
@@ -151,6 +168,7 @@ export default [
     frente: 'Replicação de Banco de Dados',
     verso: 'Processo de copiar e sincronizar dados entre múltiplos servidores.\n• Síncrona: commit só confirma após primário E réplica gravarem. Consistência máxima, maior latência.\n• Assíncrona: primário confirma primeiro; réplica atualiza depois. Menor latência, risco de perda de dados.\nUsos: alta disponibilidade (failover), read scaling, backup geográfico.\nPostgreSQL: streaming replication. MySQL: binary log replication.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_019',
@@ -159,6 +177,7 @@ export default [
     frente: 'Teorema CAP',
     verso: 'Em um sistema distribuído, é impossível garantir simultaneamente as três propriedades:\n• Consistency (Consistência): toda leitura reflete a escrita mais recente.\n• Availability (Disponibilidade): toda requisição recebe resposta (sem garantia de ser a mais nova).\n• Partition Tolerance (Tolerância a partição): sistema funciona mesmo com falhas de comunicação.\nSistemas NoSQL geralmente escolhem AP ou CP. SGBDs relacionais tradicionais: CP.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_020',
@@ -167,6 +186,7 @@ export default [
     frente: 'SQL — Subqueries e CTEs',
     verso: '• Subquery: query aninhada em outra. Pode aparecer em SELECT, FROM, WHERE. Correlacionada: referencia a query externa (executada por linha).\n• CTE (Common Table Expression): definida com WITH, nomeada, reutilizável na query principal. Melhora legibilidade.\n• CTE Recursiva: WITH RECURSIVE permite hierarquias (ex: árvore de empregados). PostgreSQL, SQL Server, MySQL 8 suportam CTEs.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_021',
@@ -175,6 +195,7 @@ export default [
     frente: 'Índice Hash vs. B-Tree',
     verso: '• Hash: acesso O(1) para igualdade exata (=). Não suporta range queries (<, >, BETWEEN). Não mantém ordem.\n• B-Tree: acesso O(log n). Suporta queries de igualdade, faixa e ordenação. Padrão nos SGBDs.\n• Bitmap Index (Oracle, Redshift): eficiente para colunas de baixa cardinalidade (ex: sexo, status). Ótimo para OLAP.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_022',
@@ -183,6 +204,7 @@ export default [
     frente: 'SQL — Funções de Janela (Window Functions)',
     verso: 'Calculam agregações sem agrupar linhas. Sintaxe: função OVER (PARTITION BY ... ORDER BY ...).\nFunções comuns: ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD(), SUM(), AVG(), FIRST_VALUE(), LAST_VALUE().\nAplicações: ranking por categoria, cálculo de acumulados, comparação com linha anterior/próxima. Disponíveis em PostgreSQL, SQL Server, Oracle, MySQL 8.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_023',
@@ -191,6 +213,7 @@ export default [
     frente: 'Modelagem Entidade-Relacionamento (ER)',
     verso: 'Modelo conceitual para representar dados:\n• Entidade: objeto do mundo real (tabela).\n• Atributo: propriedade da entidade (coluna).\n• Relacionamento: associação entre entidades; tem cardinalidade (1:1, 1:N, N:M).\n• Entidade fraca: existência dependente de outra.\nDiagrama ER → Esquema relacional (mapeamento). N:M gera tabela associativa.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_024',
@@ -199,6 +222,7 @@ export default [
     frente: 'Plano de Execução (Query Plan)',
     verso: 'Sequência de operações que o SGBD usa para executar uma query. Analisado com EXPLAIN / EXPLAIN ANALYZE (PostgreSQL) ou EXPLAIN (MySQL).\nOperações: Sequential Scan (varredura full), Index Scan, Nested Loop Join, Hash Join, Sort.\nÍndices ausentes, estatísticas desatualizadas e JOINs mal escritos geram planos ineficientes. VACUUM ANALYZE atualiza estatísticas no PostgreSQL.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_025',
@@ -207,6 +231,7 @@ export default [
     frente: 'Álgebra Relacional — Operações',
     verso: 'Linguagem formal para manipulação de relações:\n• Seleção (σ): filtra linhas por condição (= WHERE SQL).\n• Projeção (π): seleciona colunas (= SELECT colunas).\n• União (∪), Interseção (∩), Diferença (−): operações de conjuntos.\n• Produto cartesiano (×): combina todas as linhas de duas relações.\n• Junção (⋈): produto cartesiano com condição de seleção.\n• Divisão (÷): linhas de R associadas a todas de S.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_026',
@@ -215,6 +240,7 @@ export default [
     frente: 'Cassandra — Modelo de Dados',
     verso: 'SGBD NoSQL colunar distribuído (Apache). Focado em alta disponibilidade e escalabilidade horizontal. Sem single point of failure; arquitetura peer-to-peer (anel).\nModelo: keyspace → tabela → partição (partition key) → clustering columns.\nCQL (Cassandra Query Language) similar ao SQL. Eventual consistency configurável por operação (quorum, ONE, ALL). Ótimo para séries temporais e dados de write-heavy.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_027',
@@ -223,6 +249,7 @@ export default [
     frente: 'SQL — GROUP BY e HAVING',
     verso: 'GROUP BY agrupa linhas pelo valor de uma ou mais colunas; funções de agregação (COUNT, SUM, AVG, MAX, MIN) calculam por grupo.\nHAVING filtra grupos após a agregação (como WHERE para grupos). Diferença: WHERE filtra linhas antes do GROUP BY, HAVING filtra depois.\nExemplo: SELECT dept, COUNT(*) FROM emp GROUP BY dept HAVING COUNT(*) > 5;',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'bd_028',
@@ -231,6 +258,7 @@ export default [
     frente: 'Lock — Bloqueio em Bancos de Dados',
     verso: 'Mecanismo para controle de concorrência.\n• Lock compartilhado (S): múltiplos leitores simultâneos; impede escrita.\n• Lock exclusivo (X): escrita; impede leitura e escrita por outros.\n• Deadlock: ciclo de bloqueios onde cada transação aguarda a outra liberar o recurso. Detectado pelo SGBD que aborta uma das transações.\nMVCC (Multi-Version Concurrency Control, PostgreSQL): leitores não bloqueiam escritores.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_029',
@@ -239,6 +267,7 @@ export default [
     frente: 'ETL — Extract, Transform, Load',
     verso: 'Processo de integração de dados:\n• Extract: coleta dados de fontes heterogêneas (SGBD, APIs, arquivos flat).\n• Transform: limpeza, padronização, deduplicação, enriquecimento, cálculo de métricas.\n• Load: carga no destino (Data Warehouse, Data Lake).\nFerramentas: Apache Spark, AWS Glue, Pentaho, dbt (ELT). ELT: os dados brutos são carregados primeiro e transformados dentro do DW.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_030',
@@ -247,6 +276,7 @@ export default [
     frente: 'SQL Injection — Prevenção em Banco de Dados',
     verso: 'Para prevenir SQL Injection no nível de dados:\n• Prepared Statements / Parameterized Queries: parâmetros nunca interpolados no SQL.\n• Stored Procedures com parâmetros tipados (não concatenação).\n• Princípio do menor privilégio: conta do app sem permissão DROP/ALTER.\n• Validação e sanitização de entradas na aplicação.\n• WAF (Web Application Firewall) como camada adicional.\n• ORM (Hibernate, SQLAlchemy): abstrai SQL parametrizado.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_031',
@@ -255,6 +285,7 @@ export default [
     frente: 'Dependência Funcional',
     verso: 'Conceito fundamental da normalização. X → Y (X determina Y): dado um valor de X, existe exatamente um valor de Y. X é determinante, Y é dependente.\n• Dependência total: Y depende de toda chave composta X.\n• Dependência parcial: Y depende de parte da chave (viola 2FN).\n• Dependência transitiva: X → Z via outro não-chave (viola 3FN).\nBCNF: todo determinante deve ser superchave.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_032',
@@ -263,6 +294,7 @@ export default [
     frente: 'PostgreSQL vs. MySQL — Diferenças',
     verso: '• PostgreSQL: SGBD objeto-relacional. Suporte completo a SQL padrão, tipos avançados (JSONB, arrays, hstore), extensões (PostGIS), MVCC nativo. Melhor para consultas complexas e dados estruturados avançados.\n• MySQL: mais simples, altíssima adoção em web (LAMP). InnoDB (padrão) suporta transações ACID, FK. MySQL 8 adicionou CTEs, Window Functions.\nAmbos open-source; Oracle Corporation mantém MySQL.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_033',
@@ -271,6 +303,7 @@ export default [
     frente: 'Sharding — Particionamento Horizontal Distribuído',
     verso: 'Distribuição de dados de uma tabela entre múltiplos servidores (shards) baseado em uma shard key.\nVantagens: escala horizontal quase ilimitada, alta disponibilidade.\nDesafios: queries que cruzam shards (scatter-gather), rebalanceamento, joins distribuídos.\nUsado em: MongoDB (automatic sharding), Cassandra, Vitess (MySQL). Diferente de replicação: sharding divide dados, replicação copia dados.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_034',
@@ -279,6 +312,7 @@ export default [
     frente: 'Subconsultas Correlacionadas vs. Não Correlacionadas',
     verso: '• Não correlacionada: executada uma vez independentemente da query externa. Pode ser reescrita como JOIN. Mais eficiente.\n• Correlacionada: referencia colunas da query externa, executada para cada linha do resultado externo. Performance O(n). Útil em EXISTS, NOT EXISTS.\nExemplo EXISTS: SELECT nome FROM emp e WHERE EXISTS (SELECT 1 FROM dept d WHERE d.id = e.dept_id AND d.ativo = 1);',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_035',
@@ -287,6 +321,7 @@ export default [
     frente: 'Modelo Relacional — Conceitos Fundamentais',
     verso: 'Proposto por E.F. Codd (1970). Estrutura: relação (tabela) composta por tuplas (linhas) e atributos (colunas). Domínio: conjunto de valores possíveis de um atributo.\n• Esquema: definição da estrutura (DDL).\n• Instância: dados atuais.\nBase teórica: lógica de predicados de primeira ordem. Operações definidas pela Álgebra Relacional. Chaves garantem unicidade e integridade referencial.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
 
   // ── Questões de Concurso ──────────────────────────────────────────────────
@@ -297,6 +332,7 @@ export default [
     frente: 'SQL — Diferença entre WHERE, HAVING e JOIN ON',
     verso: '• WHERE: filtra linhas ANTES do agrupamento. Não pode usar funções de agregação.\n• HAVING: filtra grupos APÓS o GROUP BY. Pode usar agregações (COUNT, SUM, AVG).\n• JOIN ON: especifica a condição de junção entre tabelas (diferente de WHERE, é parte lógica do JOIN — afeta OUTER JOINs).\nExemplo cobrado: SELECT dept, AVG(salario) FROM emp GROUP BY dept HAVING AVG(salario) > 5000;',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_037',
@@ -305,6 +341,7 @@ export default [
     frente: 'NewSQL — Bancos Distribuídos com ACID',
     verso: 'Sistemas que combinam escalabilidade horizontal dos bancos NoSQL com garantias ACID dos SGBDs tradicionais.\nExemplos: Google Spanner (TrueTime API, consistência externa), CockroachDB (PostgreSQL-compatible), TiDB, YugabyteDB, Vitess (sharding MySQL).\nUsam consenso distribuído (Raft ou Paxos) para consistência. Diferem do NoSQL: não sacrificam ACID por escalabilidade.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_038',
@@ -313,6 +350,7 @@ export default [
     frente: 'Data Lake vs. Data Warehouse vs. Data Lakehouse',
     verso: '• Data Warehouse: dados estruturados, schema-on-write, otimizado para BI e SQL, caro para escalar (ex.: Redshift, BigQuery, Snowflake).\n• Data Lake: dados brutos em qualquer formato (parquet, JSON, CSV), schema-on-read, barato (S3, GCS), difícil de governar (data swamp).\n• Data Lakehouse: combina os dois — armazenamento barato do lake com ACID e SQL do warehouse (ex.: Delta Lake, Apache Iceberg, Apache Hudi). Tendência atual.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_039',
@@ -321,6 +359,7 @@ export default [
     frente: 'Índice Composto e Seletividade',
     verso: 'Índice composto (multi-coluna): útil para queries que filtram por múltiplas colunas. Regra do "leftmost prefix": índice (A, B, C) é usado por queries que filtram A, ou A+B, ou A+B+C — mas NÃO apenas B ou C.\nSeletividade: proporção de linhas retornadas por um predicado. Alta seletividade (poucas linhas) = índice muito eficiente. Colunas de baixa cardinalidade (ex.: booleano) têm baixa seletividade — índice bitmap mais indicado.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_040',
@@ -329,6 +368,7 @@ export default [
     frente: 'Elasticsearch — Motor de Busca',
     verso: 'Motor de busca e análise distribuído baseado em Apache Lucene. Armazena documentos JSON em índices. Busca full-text com relevância (TF-IDF, BM25). Análise em tempo real.\nArquitetura: cluster → nodes → shards (primárias + réplicas). Operações com Kibana (visualização) e Logstash (ingestão) → ELK Stack.\nCobrado em bancas como solução para busca full-text, logs centralizados (SIEM) e analytics.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_041',
@@ -337,6 +377,7 @@ export default [
     frente: 'MVCC — Multi-Version Concurrency Control',
     verso: 'Técnica de controle de concorrência que mantém múltiplas versões de dados, permitindo que leitores não bloqueiem escritores e vice-versa. Cada transação vê um snapshot consistente do banco no momento de seu início.\nUsado em: PostgreSQL (VACUUM remove versões antigas), MySQL InnoDB (undo log), Oracle, SQL Server (snapshot isolation).\nBenefício: elimina lock contention em cargas read-heavy.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_042',
@@ -345,6 +386,7 @@ export default [
     frente: '4FN e 5FN — Formas Normais Avançadas',
     verso: '• 4FN (Quarta Forma Normal): está em BCNF e sem dependências multivaloradas não-triviais. Uma dependência multivalorada X →→ Y existe quando X determina múltiplos valores independentes de Y.\n• 5FN (Quinta Forma Normal / PJNF): sem dependências de junção que não sejam consequência das chaves candidatas. Elimina anomalias residuais de relações que foram decompostas em 4FN.\nRaro em sistemas reais, mas cobrado em concursos de alto nível (TCU, AGU).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_043',
@@ -353,6 +395,7 @@ export default [
     frente: 'SQL — Operadores EXISTS e IN',
     verso: '• IN: verifica se valor está em lista ou subquery. Equivalente a múltiplos OR. Pode ser ineficiente com subqueries grandes.\n• EXISTS: retorna TRUE se subquery retorna pelo menos uma linha. Termina na primeira linha encontrada (short-circuit). Mais eficiente que IN para subqueries grandes, especialmente com NOT EXISTS vs NOT IN (NULL handling difere!).\nGotcha: NOT IN com NULL na subquery retorna sempre vazio; NOT EXISTS não tem esse problema.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'bd_044',
@@ -361,6 +404,7 @@ export default [
     frente: 'Bancos de Dados de Série Temporal',
     verso: 'Otimizados para dados com timestamp (métricas, telemetria, logs). Características: ingestão de alta velocidade, compressão por delta encoding, consultas por janela de tempo, downsampling automático.\nExemplos: InfluxDB, TimescaleDB (PostgreSQL extension), Prometheus (pull-based, PromQL), OpenTSDB.\nCobrado em concursos: "Para monitoramento de sistemas e IoT, bancos de série temporal são mais eficientes que relacionais tradicionais."',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'bd_045',
@@ -369,5 +413,6 @@ export default [
     frente: 'SQL — ROLLUP e CUBE (Extensões GROUP BY)',
     verso: 'Extensões do GROUP BY para análise multidimensional:\n• ROLLUP(A, B, C): gera subtotais hierárquicos — (A,B,C), (A,B), (A), () — total geral. Útil para relatórios hierárquicos.\n• CUBE(A, B, C): gera todas as combinações possíveis de agrupamento — 2³ = 8 linhas de subtotais. Útil para análise multidimensional.\n• GROUPING SETS: especifica exatamente quais agrupamentos gerar.\nNulo resultante identificado com função GROUPING().',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
 ];

@@ -10,6 +10,7 @@ export default [
     frente: 'Ataque Man-in-the-Middle',
     verso: 'O atacante se insere secretamente entre dois hosts que acreditam comunicar-se diretamente, interceptando e podendo modificar o tráfego em tempo real. Mitigações: TLS/SSL com validação de certificado, autenticação mútua, HSTS e certificate pinning.',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'seg_002',
@@ -18,6 +19,7 @@ export default [
     frente: 'RSA — Criptografia Assimétrica',
     verso: 'Usa par de chaves: pública (cifrar/verificar assinatura) e privada (decifrar/assinar). Segurança baseada na dificuldade de fatorar números primos grandes. Aplicações: TLS, SSH, assinatura digital. Mais lento que AES (simétrico).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_003',
@@ -26,6 +28,7 @@ export default [
     frente: 'AES — Advanced Encryption Standard',
     verso: 'Cifra simétrica de bloco (128 bits), com chaves de 128, 192 ou 256 bits. Substituiu o DES. Opera em rodadas (10/12/14) com operações SubBytes, ShiftRows, MixColumns e AddRoundKey. Padrão NIST desde 2001. Usado em TLS, IPsec, disk encryption (BitLocker, LUKS) e Wi-Fi (WPA2/WPA3 usam AES-CCMP/AES-GCM; WEP usava RC4, não AES).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'seg_004',
@@ -34,6 +37,7 @@ export default [
     frente: 'Ataque SQL Injection',
     verso: 'Inserção de código SQL malicioso em campos de entrada para manipular consultas ao banco de dados. Permite ler, modificar ou deletar dados e até executar comandos no SO. Prevenção: prepared statements / queries parametrizadas, validação de entrada, ORM.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_005',
@@ -42,6 +46,7 @@ export default [
     frente: 'Firewall — tipos e funções',
     verso: 'Controla o tráfego de rede com base em regras. Tipos:\n• Packet filter: analisa cabeçalhos IP/TCP/UDP.\n• Stateful inspection: rastreia estado das conexões.\n• Application layer (WAF): inspeciona conteúdo da aplicação (HTTP).\n• NGFW: combina IPS, DPI e controle de aplicações.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_006',
@@ -50,6 +55,7 @@ export default [
     frente: 'Hash — SHA-256',
     verso: 'Função de resumo criptográfico da família SHA-2. Gera digest de 256 bits a partir de qualquer entrada. Propriedades: determinístico, efeito avalanche, resistente a colisões e pré-imagem. Inaplicável para senhas sem salt+KDF (bcrypt, Argon2).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'seg_007',
@@ -58,6 +64,7 @@ export default [
     frente: 'VPN — Virtual Private Network',
     verso: 'Túnel criptografado sobre rede pública que estende uma rede privada. Protocolos: IPsec (L3, padrão corporativo), OpenVPN (TLS, flexível), WireGuard (moderno, eficiente), SSL/TLS VPN (acesso remoto via browser). Garante confidencialidade, integridade e autenticação.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_008',
@@ -66,6 +73,7 @@ export default [
     frente: 'Princípios da Segurança da Informação (CID)',
     verso: '• Confidencialidade — acesso apenas a autorizados.\n• Integridade — dados sem alteração não autorizada.\n• Disponibilidade — acesso quando necessário.\nComplementos: Autenticidade, Não-repúdio (irretratabilidade).',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_009',
@@ -74,6 +82,7 @@ export default [
     frente: 'Certificado Digital X.509',
     verso: 'Documento eletrônico emitido por uma Autoridade Certificadora (AC) que associa uma chave pública a uma entidade. Campos principais: versão, número serial, emissor (AC), validade, titular, chave pública, assinatura da AC. Usado em TLS/HTTPS e assinatura de e-mail.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_010',
@@ -82,6 +91,7 @@ export default [
     frente: 'Ataque de Força Bruta vs. Dicionário',
     verso: '• Força bruta: testa todas as combinações possíveis de caracteres. Eficaz contra senhas curtas.\n• Dicionário: usa lista de palavras/senhas comuns. Mais rápido que força bruta pura.\nMitigações: senhas longas, bloqueio por tentativas, MFA, CAPTCHA, rate limiting.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_011',
@@ -90,6 +100,7 @@ export default [
     frente: 'IDS vs. IPS',
     verso: '• IDS (Intrusion Detection System): monitora e alerta sobre atividades suspeitas. Passivo — não bloqueia.\n• IPS (Intrusion Prevention System): detecta E bloqueia ataques em tempo real. Ativo — fica em linha com o tráfego.\nAmbos podem ser baseados em assinatura ou comportamento (anomalia).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_012',
@@ -98,6 +109,7 @@ export default [
     frente: 'TLS — Transport Layer Security',
     verso: 'Protocolo de camada de apresentação/transporte que fornece canal seguro sobre TCP. Handshake negocia versão, cipher suite e troca chaves (ECDHE/RSA). Record protocol cifra os dados com AES-GCM. TLS 1.3 (2018) removeu cipher suites fracas e agiliza handshake em 1-RTT.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_013',
@@ -106,6 +118,7 @@ export default [
     frente: 'Ataque XSS — Cross-Site Scripting',
     verso: 'Injeta scripts maliciosos em páginas web visualizadas por outros usuários.\n• Refletido: payload na URL, executado imediatamente.\n• Armazenado: payload salvo no banco, executado em cada acesso.\n• DOM-based: manipula o DOM sem passar pelo servidor.\nPrevenção: escapar saída HTML, Content-Security-Policy (CSP), HttpOnly cookies.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_014',
@@ -114,6 +127,7 @@ export default [
     frente: 'Ataque CSRF — Cross-Site Request Forgery',
     verso: 'Força o navegador autenticado da vítima a enviar requisições indesejadas a outro site. Explora a confiança que o servidor tem no browser do usuário.\nPrevenção: tokens CSRF (SameSite cookie, anti-CSRF token sincronizado), verificação do cabeçalho Origin/Referer.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_015',
@@ -122,6 +136,7 @@ export default [
     frente: 'PKI — Infraestrutura de Chaves Públicas',
     verso: 'Conjunto de hardware, software, políticas e procedimentos para criar, gerenciar, distribuir e revogar certificados digitais.\nComponentes: AC Raiz, AC Intermediária, AR (Autoridade de Registro), repositório CRL/OCSP.\nNo Brasil: ICP-Brasil é a PKI nacional regulada pelo ITI.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_016',
@@ -130,6 +145,7 @@ export default [
     frente: 'Autenticação Multifator (MFA)',
     verso: 'Exige dois ou mais fatores de categorias distintas:\n• Algo que você sabe: senha, PIN.\n• Algo que você tem: token OTP (TOTP/HOTP), smart card.\n• Algo que você é: biometria (digital, íris, voz).\n• Algum lugar onde você está: localização GPS.\nMFA reduz drasticamente riscos de comprometimento de contas.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_017',
@@ -138,6 +154,7 @@ export default [
     frente: 'Controle de Acesso: DAC, MAC e RBAC',
     verso: '• DAC (Discretionary): proprietário define permissões. Ex: sistema de arquivos UNIX (chmod).\n• MAC (Mandatory): políticas definidas pelo sistema/administrador; usuário não pode alterar. Ex: SELinux.\n• RBAC (Role-Based): permissões atribuídas a papéis, não a usuários diretamente. Modelo mais adotado em empresas.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_018',
@@ -146,6 +163,7 @@ export default [
     frente: 'Ataque DDoS — Distributed Denial of Service',
     verso: 'Sobrecarga de um serviço usando múltiplos nós (botnet). Tipos: volumétrico (UDP flood, ICMP flood), de protocolo (SYN flood, Ping of Death), de camada 7 (HTTP flood).\nMitigações: rate limiting, CDN com scrubbing, Anycast, bloqueio de IP via RTBH, serviços anti-DDoS (Cloudflare, AWS Shield).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_019',
@@ -154,6 +172,7 @@ export default [
     frente: 'Kerberos — Protocolo de Autenticação',
     verso: 'Protocolo de autenticação de rede baseado em tickets, criado pelo MIT. Usa um Key Distribution Center (KDC) com dois serviços: AS (Authentication Service) e TGS (Ticket Granting Service).\nFluxo: cliente obtém TGT do AS → usa TGT para obter Service Ticket no TGS → apresenta ticket ao servidor de serviço.\nUsado no Active Directory (AD) da Microsoft.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_020',
@@ -162,6 +181,7 @@ export default [
     frente: 'ISO/IEC 27001 — SGSI',
     verso: 'Norma internacional para Sistema de Gestão de Segurança da Informação (SGSI). Define requisitos para estabelecer, implementar, manter e melhorar continuamente o SGSI. Baseada no ciclo PDCA. Certificação obtida após auditoria de terceira parte. Complementada pela ISO 27002 (controles de segurança) e ISO 27005 (gestão de riscos).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'seg_021',
@@ -170,6 +190,7 @@ export default [
     frente: 'LGPD — Lei Geral de Proteção de Dados',
     verso: 'Lei nº 13.709/2018. Regula o tratamento de dados pessoais no Brasil. Princípios: finalidade, adequação, necessidade, livre acesso, qualidade, transparência, segurança, prevenção, não discriminação, responsabilização.\nAgentes: controlador e operador. Autoridade: ANPD. Lawful basis inclui consentimento, legítimo interesse, obrigação legal, entre outros.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_022',
@@ -178,6 +199,7 @@ export default [
     frente: 'Pentest — Fases do Teste de Intrusão',
     verso: 'Metodologia PTES:\n1. Reconhecimento (passivo e ativo).\n2. Varredura/Enumeração (nmap, nikto).\n3. Exploração (Metasploit, exploits).\n4. Pós-exploração (pivoting, privilege escalation).\n5. Relatório.\nTipos: Black Box (sem info), White Box (total), Gray Box (parcial). Legalidade exige autorização formal (escopo e NDA).',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_023',
@@ -186,6 +208,7 @@ export default [
     frente: 'Tipos de Malware',
     verso: '• Vírus: necessita hospedeiro; se replica inserindo código em arquivos.\n• Worm: se propaga sem hospedeiro, via rede.\n• Trojan: disfarçado de software legítimo; não se replica.\n• Ransomware: cifra arquivos e exige resgate.\n• Spyware: coleta informações silenciosamente.\n• Rootkit: oculta presença no SO, nível kernel.\n• Botnet: rede de zumbis controlada por C&C.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_024',
@@ -194,6 +217,7 @@ export default [
     frente: 'Engenharia Social — Phishing',
     verso: 'Técnica de manipulação psicológica para obter informações ou induzir ações.\n• Phishing: e-mail mascarado como entidade confiável.\n• Spear phishing: alvo específico com info personalizada.\n• Vishing: por voz/telefone.\n• Smishing: por SMS.\n• Pretexting: criação de história falsa.\nPrincipal vetor de ataque; exploração do fator humano.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_025',
@@ -202,6 +226,7 @@ export default [
     frente: 'Criptografia Simétrica vs. Assimétrica',
     verso: '• Simétrica: mesma chave para cifrar e decifrar. Rápida. Ex: AES, 3DES, ChaCha20. Problema: distribuição segura da chave.\n• Assimétrica: par de chaves pública/privada. Lenta mas resolve o problema de distribuição. Ex: RSA, ECC, ElGamal.\n• Híbrida (usada em TLS): assimétrica para trocar chave de sessão simétrica → cifra dados com simétrica.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_026',
@@ -210,6 +235,7 @@ export default [
     frente: 'Assinatura Digital',
     verso: 'Garante autenticidade e não-repúdio. Processo:\n1. Gera hash da mensagem (SHA-256).\n2. Cifra o hash com a chave PRIVADA do remetente → assinatura.\n3. Destinatário decifra assinatura com chave PÚBLICA → obtém hash original.\n4. Compara com hash recalculado da mensagem.\nSe iguais: mensagem íntegra e autêntica. Base para certificado digital e ICP-Brasil.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_027',
@@ -218,6 +244,7 @@ export default [
     frente: 'OWASP Top 10 (2021)',
     verso: 'Lista das vulnerabilidades mais críticas em aplicações web:\n1. Broken Access Control\n2. Cryptographic Failures\n3. Injection (SQL, XSS, etc.)\n4. Insecure Design\n5. Security Misconfiguration\n6. Vulnerable Components\n7. Auth Failures\n8. Software/Data Integrity Failures\n9. Logging & Monitoring Failures\n10. SSRF (Server-Side Request Forgery)',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_028',
@@ -226,6 +253,7 @@ export default [
     frente: 'DMZ — Desmilitarized Zone',
     verso: 'Segmento de rede isolado que expõe serviços ao público (web, e-mail, DNS) sem dar acesso direto à rede interna. Topologia típica: Internet → Firewall externo → DMZ → Firewall interno → Rede Interna. Reduz superfície de ataque: mesmo que um servidor da DMZ seja comprometido, a rede interna permanece protegida.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_029',
@@ -234,6 +262,7 @@ export default [
     frente: 'Esteganografia',
     verso: 'Arte de ocultar informação dentro de outro arquivo (imagem, áudio, vídeo) de forma imperceptível, sem alterar aparência visível. Diferente da criptografia (que embaralha dados): a esteganografia esconde a existência da mensagem.\nTécnica LSB (Least Significant Bit): substitui bits menos significativos dos pixels por bits da mensagem secreta.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_030',
@@ -242,6 +271,7 @@ export default [
     frente: 'Backup — Tipos e Estratégias',
     verso: '• Completo (Full): copia tudo. Restauração simples. Demora mais.\n• Incremental: copia apenas o que mudou desde o último backup (full ou incremental). Rápido, restauração mais complexa (precisa de todos os incrementais).\n• Diferencial: copia o que mudou desde o último backup FULL. Restauração mais simples que incremental.\nEstratégia 3-2-1: 3 cópias, 2 mídias diferentes, 1 offsite.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_031',
@@ -250,6 +280,7 @@ export default [
     frente: 'Zero Trust Security',
     verso: 'Modelo de segurança baseado no princípio "nunca confiar, sempre verificar". Elimina a confiança implícita de redes internas. Pilares: verificação explícita de identidade (MFA, risk-based), acesso de menor privilégio (micro-segmentação), assume violação (monitoramento contínuo, logs centralizados). Implementado via ZTNA, IAM robusto e microsegmentação.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_032',
@@ -258,6 +289,7 @@ export default [
     frente: 'SIEM — Security Information and Event Management',
     verso: 'Plataforma que centraliza logs e eventos de segurança de múltiplas fontes (firewalls, IDS, servidores), correlaciona eventos em tempo real e gera alertas. Funções: detecção de ameaças, conformidade (PCI-DSS, ISO 27001), forense.\nExemplos: Splunk, IBM QRadar, Microsoft Sentinel, ELK Stack (open-source).',
     dificuldade: 'Médio',
+    nivel: 'Superior',
   },
   {
     id: 'seg_033',
@@ -266,6 +298,7 @@ export default [
     frente: 'Protocolo SSH — Secure Shell',
     verso: 'Protocolo de rede criptografado para acesso remoto seguro a sistemas. Porta padrão: 22. Substitui Telnet (não criptografado). Autenticação: senha ou par de chaves RSA/Ed25519.\nFuncionalidades: terminal remoto, transferência segura de arquivos (SCP, SFTP), tunelamento de portas (port forwarding). SSH-2 é a versão atual; SSH-1 obsoleto e inseguro.',
     dificuldade: 'Fácil',
+    nivel: 'Médio',
   },
   {
     id: 'seg_034',
@@ -274,6 +307,7 @@ export default [
     frente: 'CVE e CVSS',
     verso: '• CVE (Common Vulnerabilities and Exposures): sistema de identificação única de vulnerabilidades. Formato: CVE-ANO-NÚMERO. Mantido pelo MITRE.\n• CVSS (Common Vulnerability Scoring System): métrica de severidade 0–10.\n  - 0.1–3.9: Baixo | 4.0–6.9: Médio | 7.0–8.9: Alto | 9.0–10: Crítico.\nBase Score considera: vetores de acesso, complexidade, privilégio, interação do usuário, impacto em CIA.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_035',
@@ -282,6 +316,7 @@ export default [
     frente: 'Ataque de Replay',
     verso: 'O atacante captura uma transmissão válida e a reenvia posteriormente para se autenticar ou repetir uma transação. Exemplo: capturar hash de senha Kerberos (Pass-the-Hash).\nPrevenção: timestamps com janela de validade, nonces (números usados uma única vez), sequence numbers, TLS (evita replay com registros de handshake únicos).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_036',
@@ -290,6 +325,7 @@ export default [
     frente: 'Gestão de Vulnerabilidades',
     verso: 'Processo contínuo de identificar, classificar, remediar e mitigar vulnerabilidades:\n1. Inventário de ativos.\n2. Varredura (Nessus, OpenVAS, Qualys).\n3. Priorização (CVSS, contexto do negócio).\n4. Remediação (patches, workarounds, compensating controls).\n5. Verificação e reporte.\nPatch management é componente central; janelas de aplicação devem ser definidas por criticidade.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_037',
@@ -298,6 +334,7 @@ export default [
     frente: 'Criptografia Homomórfica',
     verso: 'Permite realizar operações matemáticas diretamente sobre dados cifrados sem decifrar, e o resultado decifrado é igual ao da operação nos dados originais. Permite computação em nuvem com privacidade total: o servidor processa sem ver os dados.\nExemplos: BGV, BFV, CKKS (aproximado para ML). Ainda computacionalmente cara para uso geral.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_038',
@@ -306,6 +343,7 @@ export default [
     frente: 'HTTPS e HSTS',
     verso: '• HTTPS: HTTP sobre TLS. Garante confidencialidade, integridade e autenticação do servidor via certificado.\n• HSTS (HTTP Strict Transport Security): cabeçalho de resposta que instrui o browser a sempre usar HTTPS por um período (max-age). Previne ataques de downgrade e cookies roubados via HTTP.\nHSTS Preloading: domínio incluído em lista hardcoded dos navegadores, sem necessidade de primeiro acesso HTTP.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_039',
@@ -314,6 +352,7 @@ export default [
     frente: 'Análise Forense Digital — Cadeia de Custódia',
     verso: 'Documentação rigorosa para preservar a integridade das evidências digitais:\n1. Identificação dos ativos/evidências.\n2. Preservação: disk image bit-a-bit (dd, FTK Imager), hash MD5/SHA verificado.\n3. Coleta sem alterar originais.\n4. Análise em cópia forense.\n5. Documentação de toda manipulação (cadeia de custódia).\nPrincípios: admissibilidade, autenticidade, completude, confiabilidade.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_040',
@@ -322,6 +361,7 @@ export default [
     frente: 'IPsec — Modos Túnel e Transporte',
     verso: 'Conjunto de protocolos para segurança na camada de rede (IP).\n• AH (Authentication Header): integridade e autenticação, sem confidencialidade.\n• ESP (Encapsulating Security Payload): confidencialidade + integridade.\nModos:\n• Transporte: cifra apenas o payload IP. Para comunicação host-a-host.\n• Túnel: encapsula o pacote IP inteiro em novo pacote. Usado em VPNs site-a-site.\nSA (Security Association) negociada via IKEv2.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
 
   // ── Questões de Concurso ──────────────────────────────────────────────────
@@ -332,6 +372,7 @@ export default [
     frente: 'LGPD — Bases Legais para Tratamento de Dados',
     verso: 'Art. 7º da Lei 13.709/2018 — 10 hipóteses (bases legais):\n1. Consentimento do titular\n2. Cumprimento de obrigação legal ou regulatória\n3. Políticas públicas (Poder Público)\n4. Estudos por órgão de pesquisa\n5. Execução de contrato\n6. Exercício regular de direitos\n7. Proteção à vida\n8. Tutela da saúde\n9. Legítimo interesse do controlador\n10. Proteção ao crédito\nConsentimento não é a única base legal.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_042',
@@ -340,6 +381,7 @@ export default [
     frente: 'LGPD — Papéis: Controlador, Operador, Encarregado',
     verso: '• Controlador: pessoa natural ou jurídica que decide sobre o tratamento dos dados pessoais (finalidade e meios). Tem maior responsabilidade legal.\n• Operador: realiza o tratamento em nome do controlador (ex.: prestador de serviço de nuvem).\n• Encarregado (DPO — Data Protection Officer): indicado pelo controlador para ser canal entre titular, controlador e ANPD. Pode ser pessoa física ou jurídica.\nANPD: Autoridade Nacional de Proteção de Dados — fiscaliza e aplica sanções.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_043',
@@ -348,6 +390,7 @@ export default [
     frente: 'MITRE ATT&CK Framework',
     verso: 'Base de conhecimento de táticas, técnicas e procedimentos (TTPs) de adversários reais. Organizada em matrizes: Enterprise (Windows, Linux, macOS, Cloud), Mobile, ICS.\nTáticas (o "porquê"): Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, Exfiltration, Impact.\nUsado para: threat hunting, red team, detecção em SIEM, modelagem de ameaças.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_044',
@@ -356,6 +399,7 @@ export default [
     frente: 'Ataque de Supply Chain (Cadeia de Suprimentos)',
     verso: 'Compromete software/hardware durante o processo de desenvolvimento, distribuição ou atualização, antes de chegar ao alvo final. Exemplos: SolarWinds (2020) — código malicioso inserido em atualização legítima, distribuído para 18.000+ organizações; XZ Utils backdoor (2024); ataque ao npm/PyPI. Mitigações: SBOMs (Software Bill of Materials), assinatura de artefatos, verificação de integridade.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_045',
@@ -364,6 +408,7 @@ export default [
     frente: 'Modelo de Responsabilidade Compartilhada (Cloud)',
     verso: 'Define quem é responsável por cada aspecto de segurança em nuvem:\n• IaaS (ex.: EC2): provedor protege infraestrutura física; cliente é responsável por SO, aplicações, dados, rede virtual.\n• PaaS (ex.: RDS): provedor protege SO e plataforma; cliente protege dados e configuração.\n• SaaS (ex.: Office 365): provedor responsável por quase tudo; cliente protege dados e gerenciamento de acesso.\nCliente SEMPRE responsável por seus dados e gerenciamento de identidade.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_046',
@@ -372,6 +417,7 @@ export default [
     frente: 'Ataque de Força Bruta em Hash — Rainbow Table',
     verso: 'Rainbow Table: tabela pré-computada que mapeia hashes para senhas originais. Permite descobrir senha a partir de hash sem força bruta por tentativa.\nDefesa: SALT — valor aleatório único adicionado à senha ANTES do hash. Salt torna cada hash único, inviabilizando rainbow tables pré-computadas.\nFunções de hash para senhas: bcrypt, scrypt, Argon2 (vencedor PHC) — incorporam salt e são intencionalmente lentas (work factor configurável).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_047',
@@ -380,6 +426,7 @@ export default [
     frente: 'OAuth 2.0 e OpenID Connect',
     verso: 'OAuth 2.0: framework de autorização. Permite que aplicações acessem recursos em nome do usuário sem compartilhar credenciais. Fluxos: Authorization Code (web apps), Implicit (obsoleto), Client Credentials (M2M), Device Code.\nOpenID Connect (OIDC): camada de identidade sobre OAuth 2.0 que adiciona autenticação. Retorna ID Token (JWT) com informações do usuário. Relação: OAuth = autorização; OIDC = autenticação.',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_048',
@@ -388,6 +435,7 @@ export default [
     frente: 'Criptografia Pós-Quântica',
     verso: 'Algoritmos resistentes a ataques de computadores quânticos. Algoritmo de Shor quebra RSA/ECC em tempo polinomial num computador quântico suficientemente grande.\nNIST selecionou em 2022-2024: CRYSTALS-Kyber (encapsulamento de chave), CRYSTALS-Dilithium e FALCON (assinaturas digitais), SPHINCS+ (assinatura baseada em hash). Migração urgente para sistemas de longa vida útil (infraestrutura crítica) devido a ataques "harvest now, decrypt later".',
     dificuldade: 'Difícil',
+    nivel: 'Superior',
   },
   {
     id: 'seg_049',
@@ -396,6 +444,7 @@ export default [
     frente: 'LGPD — Direitos do Titular',
     verso: 'Art. 18 da LGPD — o titular tem direito a:\n• Confirmação da existência de tratamento\n• Acesso aos dados\n• Correção de dados incompletos/inexatos\n• Anonimização, bloqueio ou eliminação de dados desnecessários\n• Portabilidade dos dados (a outro fornecedor)\n• Eliminação de dados tratados com consentimento\n• Informação sobre compartilhamento\n• Revogação do consentimento\nPrazo para resposta: período razoável; regulamentação da ANPD define prazos.',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
   {
     id: 'seg_050',
@@ -404,6 +453,7 @@ export default [
     frente: 'DevSecOps — Segurança no Pipeline CI/CD',
     verso: 'Integra segurança ao longo do ciclo de desenvolvimento ("shift left"):\n• SAST (Static Application Security Testing): analisa código-fonte sem executar (ex.: SonarQube, Checkmarx).\n• DAST (Dynamic Application Security Testing): testa aplicação em execução (ex.: OWASP ZAP, Burp Suite).\n• SCA (Software Composition Analysis): verifica dependências com vulnerabilidades conhecidas (CVE).\n• Container scanning: verifica imagens Docker.\n• Secrets scanning: detecta credenciais no código (ex.: GitLeaks, truffleHog).',
     dificuldade: 'Médio',
+    nivel: 'Médio',
   },
 ];
 
