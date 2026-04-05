@@ -51,12 +51,19 @@ import {
   X,
   Shuffle,
   Flame,
+  PenLine,
+  Timer,
+  Star,
 } from 'lucide-react-native';
 
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as NavigationBar from 'expo-navigation-bar';
 import { CARDS, BANCAS, MATERIAS } from './data/index';
+import { usePremium } from './hooks/usePremium';
+import PremiumStore from './screens/PremiumStore';
+import CustomCards from './screens/CustomCards';
+import Simulado from './screens/Simulado';
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DIMENSÕES & TEMA
@@ -490,6 +497,18 @@ function App() {
   const [reviewQueue,       setReviewQueue]       = useState([]); // fila rotativa do modo Só Revisar
   const [streak,            setStreak]            = useState(0);
   const buttonsAnim = useSharedValue(1);
+
+  // ── Premium / IAP ─────────────────────────────────────────────────────────
+  const premium = usePremium();
+  const [showStore,       setShowStore]       = useState(false);
+  const [showCustomCards, setShowCustomCards] = useState(false);
+  const [showSimulado,    setShowSimulado]    = useState(false);
+
+  function openPremiumFeature(hasFeature, setter) {
+    if (hasFeature) { setter(true); }
+    else { setShowStore(true); }
+  }
+
   // progress: { [cardId]: 'know' | 'review' }
   const [progress,       setProgress]      = useState({});
   const [loaded,         setLoaded]        = useState(false);
@@ -794,6 +813,22 @@ function App() {
                 <Text style={styles.streakText}>{streak}</Text>
               </View>
             )}
+            {/* Simulado */}
+            <TouchableOpacity
+              style={[styles.headerIconBtn, premium.hasSimulado && styles.headerIconBtnGold]}
+              onPress={() => openPremiumFeature(premium.hasSimulado, setShowSimulado)}
+              activeOpacity={0.7}
+            >
+              <Timer color={premium.hasSimulado ? C.gold : C.textDim} size={18} />
+            </TouchableOpacity>
+            {/* Custom Cards */}
+            <TouchableOpacity
+              style={[styles.headerIconBtn, premium.hasCustomCards && styles.headerIconBtnNeon]}
+              onPress={() => openPremiumFeature(premium.hasCustomCards, setShowCustomCards)}
+              activeOpacity={0.7}
+            >
+              <PenLine color={premium.hasCustomCards ? C.neon : C.textDim} size={18} />
+            </TouchableOpacity>
             {/* Shuffle */}
             <TouchableOpacity
               style={[styles.headerIconBtn, shuffled && styles.headerIconBtnActive]}
@@ -961,6 +996,22 @@ function App() {
         onToggleNivel={handleToggleNivel}
         onClear={handleClearFilters}
       />
+
+      {/* ── PREMIUM STORE ───────────────────────────────────────────── */}
+      <Modal visible={showStore} animationType="slide" onRequestClose={() => setShowStore(false)}>
+        <PremiumStore onClose={() => setShowStore(false)} premium={premium} />
+      </Modal>
+
+      {/* ── FLASHCARDS PERSONALIZADOS ────────────────────────────────── */}
+      <Modal visible={showCustomCards} animationType="slide" onRequestClose={() => setShowCustomCards(false)}>
+        <CustomCards onClose={() => setShowCustomCards(false)} />
+      </Modal>
+
+      {/* ── MODO SIMULADO ────────────────────────────────────────────── */}
+      <Modal visible={showSimulado} animationType="slide" onRequestClose={() => setShowSimulado(false)}>
+        <Simulado onClose={() => setShowSimulado(false)} />
+      </Modal>
+
     </GestureHandlerRootView>
   );
 }
@@ -992,6 +1043,12 @@ const styles = StyleSheet.create({
   },
   headerIconBtnActive: {
     backgroundColor: C.neonDim, borderColor: C.neonBorder,
+  },
+  headerIconBtnNeon: {
+    backgroundColor: C.neonDim, borderColor: C.neonBorder,
+  },
+  headerIconBtnGold: {
+    backgroundColor: 'rgba(255,215,0,0.12)', borderColor: 'rgba(255,215,0,0.35)',
   },
   streakBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
