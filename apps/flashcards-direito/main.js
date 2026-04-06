@@ -520,12 +520,21 @@ function App() {
       AsyncStorage.getItem(STORAGE_FILTERS_KEY),
     ])
       .then(([rawProgress, rawFilters]) => {
-        if (rawProgress) setProgress(JSON.parse(rawProgress));
+        if (rawProgress) {
+          try {
+            const parsed = JSON.parse(rawProgress);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              setProgress(parsed);
+            }
+          } catch {}
+        }
         if (rawFilters) {
-          const { bancas, materias, niveis } = JSON.parse(rawFilters);
-          if (bancas)   setBancaFilter(new Set(bancas));
-          if (materias) setMateriaFilter(new Set(materias));
-          if (niveis)   setNivelFilter(new Set(niveis));
+          try {
+            const { bancas, materias, niveis } = JSON.parse(rawFilters);
+            if (Array.isArray(bancas))   setBancaFilter(new Set(bancas));
+            if (Array.isArray(materias)) setMateriaFilter(new Set(materias));
+            if (Array.isArray(niveis))   setNivelFilter(new Set(niveis));
+          } catch {}
         }
       })
       .catch(() => {})
@@ -759,6 +768,9 @@ function App() {
             <Text style={{ color: C.neon }}>FLASH</Text>
             <Text style={{ color: C.text }}>CARDS</Text>
             <Text style={{ color: C.textDim }}> DIREITO</Text>
+          </Text>
+          <Text style={{ color: C.textMuted, fontSize: 12, letterSpacing: 1 }}>Concursos Públicos</Text>
+          <View style={{ marginTop: 24, width: 120, height: 3, backgroundColor: C.surface2, borderRadius: 2, overflow: 'hidden' }}>
             <Animated.View style={[{ height: '100%', backgroundColor: C.neon, borderRadius: 2 }, loadingBarStyle]} />
           </View>
         </View>

@@ -520,12 +520,21 @@ function App() {
       AsyncStorage.getItem(STORAGE_FILTERS_KEY),
     ])
       .then(([rawProgress, rawFilters]) => {
-        if (rawProgress) setProgress(JSON.parse(rawProgress));
+        if (rawProgress) {
+          try {
+            const parsed = JSON.parse(rawProgress);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              setProgress(parsed);
+            }
+          } catch {}
+        }
         if (rawFilters) {
-          const { bancas, materias, niveis } = JSON.parse(rawFilters);
-          if (bancas)   setBancaFilter(new Set(bancas));
-          if (materias) setMateriaFilter(new Set(materias));
-          if (niveis)   setNivelFilter(new Set(niveis));
+          try {
+            const { bancas, materias, niveis } = JSON.parse(rawFilters);
+            if (Array.isArray(bancas))   setBancaFilter(new Set(bancas));
+            if (Array.isArray(materias)) setMateriaFilter(new Set(materias));
+            if (Array.isArray(niveis))   setNivelFilter(new Set(niveis));
+          } catch {}
         }
       })
       .catch(() => {})

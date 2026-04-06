@@ -30,10 +30,41 @@ const STORAGE_KEY = `${APP_STORAGE_PREFIX}:premium`;
 const IS_EXPO_GO = Constants.executionEnvironment === 'storeClient'
   || Constants.appOwnership === 'expo';
 
+// ── Integridade do cache local ───────────────────────────────────────────────
+// Checksum FNV-1a 32-bit sobre os dados + salt para detectar edição manual
+// do AsyncStorage em dispositivos com root. Em produção, o Google Play Billing
+// é a fonte de verdade; qualquer adulteração local é sobrescrita no startup.
+const _CKSUM_SALT = 'fc_integrity_v1_2026';
+
+function _computeChecksum(data) {
+  const s = JSON.stringify(data, Object.keys(data).sort()) + _CKSUM_SALT;
+  let h = 0x811c9dc5; // FNV-1a offset basis
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+
 async function loadLocalPurchases() {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    if (!raw) return {};
+    const stored = JSON.parse(raw);
+    // Formato seguro: { d: { sku: bool }, c: checksum }
+    if (stored && typeof stored === 'object' && typeof stored.c === 'string' && stored.d) {
+      if (stored.c !== _computeChecksum(stored.d)) {
+        // Adulteração detectada — descarta cache, força re-sync com Play Store
+        await AsyncStorage.removeItem(STORAGE_KEY);
+        return {};
+      }
+      return stored.d;
+    }
+    // Formato legado (objeto direto sem checksum) — migra na próxima gravação
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+      return stored;
+    }
+    return {};
   } catch {
     return {};
   }
@@ -41,7 +72,9 @@ async function loadLocalPurchases() {
 
 async function saveLocalPurchases(purchases) {
   try {
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(purchases));
+    if (!purchases || typeof purchases !== 'object') return;
+    const payload = { d: purchases, c: _computeChecksum(purchases) };
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {}
 }
 
@@ -128,7 +161,14 @@ function usePremiumReal() {
         await initConnection();
 
         purchaseUpdateSub = purchaseUpdatedListener(async (purchase) => {
-          if (purchase?.productId && SKUS.includes(purchase.productId)) {
+          // Valida todos os campos obrigatórios antes de conceder acesso
+          const isValid =
+            purchase != null &&
+            typeof purchase.productId === 'string' &&
+            SKUS.includes(purchase.productId) &&
+            (typeof purchase.transactionId === 'string' || typeof purchase.purchaseToken === 'string');
+
+          if (isValid) {
             await finishTransaction({ purchase, isConsumable: false });
             if (mounted) markOwned(purchase.productId);
           }
