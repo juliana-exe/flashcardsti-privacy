@@ -1,13 +1,28 @@
 {
-  "name": "flashcards-ti",
+  "name": "flashcards-monorepo",
   "version": "1.0.0",
-  "main": "main.js",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "ti":          "cd apps/flashcards-ti          && expo start",
+    "direito":     "cd apps/flashcards-direito     && expo start",
+    "medicina":    "cd apps/flashcards-medicina    && expo start",
+    "enfermagem":  "cd apps/flashcards-enfermagem  && expo start",
+    "portugues":   "cd apps/flashcards-portugues   && expo start"
   },
+  "legacy": {
+    "note": "Os campos abaixo eram do app TI original e foram preservados para referência",
+    "name": "flashcards-ti",
+    "main": "main.js",
+    "scripts_original": {
+      "start": "expo start",
+      "android": "expo start --android",
+      "ios": "expo start --ios",
+      "web": "expo start --web"
+    },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~55.0.0",

@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "FlashCards Português",
+    "slug": "flashcards-portugues",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "../../assets/icon.png",
+    "description": "App de flashcards de Língua Portuguesa para concursos públicos. Gramática, redação, interpretação e mais.",
+    "splash": {
+      "image": "../../assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0D0D"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.dev.flashcardsportugues",
+      "buildNumber": "1"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "../../assets/adaptive-icon.png",
+        "backgroundColor": "#0D0D0D"
+      },
+      "package": "com.dev.flashcardsportugues",
+      "versionCode": 1,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "../../assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "react-native-iap",
+        {
+          "paymentProvider": "Play Store"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "SUBSTITUA_PELO_PROJECT_ID_DO_EAS"
+      }
+    }
+  }
+}

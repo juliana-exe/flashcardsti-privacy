@@ -1,0 +1,11 @@
+{
+  "name": "@flashcards/core",
+  "version": "1.0.0",
+  "description": "Screens e hooks compartilhados entre todos os apps FlashCards",
+  "main": "index.js",
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

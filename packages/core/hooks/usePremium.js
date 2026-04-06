@@ -1,0 +1,233 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  hooks/usePremium.js — Gerencia compras IAP via Google Play Billing
+//
+//  Em desenvolvimento (Expo Go), usa mock local para não crashar.
+//  Em produção (build EAS), usa react-native-iap com Google Play Billing.
+//
+//  SKUs (criar no Play Console > Produtos únicos):
+//    premium_custom_cards  — Flashcards Personalizados  R$9,90
+//    premium_simulado      — Modo Simulado               R$9,90
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { useState, useEffect, useCallback } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
+import Constants from 'expo-constants';
+
+import {
+  SKU_CUSTOM_CARDS,
+  SKU_SIMULADO,
+  APP_STORAGE_PREFIX,
+} from '@flashcards/app-config';
+
+export { SKU_CUSTOM_CARDS, SKU_SIMULADO };
+
+const SKUS = [SKU_CUSTOM_CARDS, SKU_SIMULADO];
+
+const STORAGE_KEY = `${APP_STORAGE_PREFIX}:premium`;
+
+// Detecta se está rodando no Expo Go (sem código nativo compilado)
+const IS_EXPO_GO = Constants.executionEnvironment === 'storeClient'
+  || Constants.appOwnership === 'expo';
+
+async function loadLocalPurchases() {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function saveLocalPurchases(purchases) {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(purchases));
+  } catch {}
+}
+
+// ── Mock para Expo Go ─────────────────────────────────────────────────────────
+function usePremiumMock() {
+  const [owned, setOwned] = useState({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadLocalPurchases()
+      .then((local) => setOwned(local))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const purchase = useCallback((sku) => {
+    Alert.alert(
+      '🧪 Modo desenvolvimento',
+      `No Expo Go as compras são simuladas.\n\nDeseja simular a compra de "${sku}"?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Simular compra',
+          onPress: () => {
+            setOwned((prev) => {
+              const next = { ...prev, [sku]: true };
+              saveLocalPurchases(next);
+              return next;
+            });
+          },
+        },
+      ],
+    );
+  }, []);
+
+  const restore = useCallback(() => {
+    Alert.alert('Modo desenvolvimento', 'Restauração simulada — use o build de produção para restaurar compras reais.');
+  }, []);
+
+  return {
+    owned,
+    products: [],
+    loading,
+    buying: null,
+    purchase,
+    restore,
+    getPrice: () => 'R$ 9,90',
+    hasCustomCards: !!owned[SKU_CUSTOM_CARDS],
+    hasSimulado:    !!owned[SKU_SIMULADO],
+  };
+}
+
+// ── Produção: Google Play Billing ─────────────────────────────────────────────
+function usePremiumReal() {
+  const [owned, setOwned]       = useState({});
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading]   = useState(true);
+  const [buying, setBuying]     = useState(null);
+
+  const markOwned = useCallback(async (sku) => {
+    setOwned((prev) => {
+      const next = { ...prev, [sku]: true };
+      saveLocalPurchases(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    let purchaseUpdateSub;
+    let purchaseErrorSub;
+    let mounted = true;
+
+    async function setup() {
+      try {
+        const iap = await import('react-native-iap');
+        const {
+          initConnection, endConnection, getProducts,
+          getPurchaseHistory, purchaseErrorListener,
+          purchaseUpdatedListener, finishTransaction,
+        } = iap;
+
+        const local = await loadLocalPurchases();
+        if (mounted) setOwned(local);
+
+        await initConnection();
+
+        purchaseUpdateSub = purchaseUpdatedListener(async (purchase) => {
+          if (purchase?.productId && SKUS.includes(purchase.productId)) {
+            await finishTransaction({ purchase, isConsumable: false });
+            if (mounted) markOwned(purchase.productId);
+          }
+          if (mounted) setBuying(null);
+        });
+
+        purchaseErrorSub = purchaseErrorListener((err) => {
+          if (err?.code !== 'E_USER_CANCELLED') {
+            Alert.alert('Erro na compra', err?.message ?? 'Tente novamente.');
+          }
+          if (mounted) setBuying(null);
+        });
+
+        const history = await getPurchaseHistory();
+        if (mounted && history?.length) {
+          const restored = { ...local };
+          history.forEach((p) => {
+            if (SKUS.includes(p.productId)) restored[p.productId] = true;
+          });
+          setOwned(restored);
+          saveLocalPurchases(restored);
+        }
+
+        const prods = await getProducts({ skus: SKUS });
+        if (mounted) setProducts(prods);
+      } catch {
+        // Sem conexão ou erro de billing — usa cache local
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+
+    setup();
+
+    return () => {
+      mounted = false;
+      purchaseUpdateSub?.remove();
+      purchaseErrorSub?.remove();
+      import('react-native-iap').then(({ endConnection }) => endConnection()).catch(() => {});
+    };
+  }, [markOwned]);
+
+  const purchase = useCallback(async (sku) => {
+    if (owned[sku]) return;
+    try {
+      setBuying(sku);
+      const { requestPurchase } = await import('react-native-iap');
+      await requestPurchase({ skus: [sku] });
+    } catch (e) {
+      if (e?.code !== 'E_USER_CANCELLED') {
+        Alert.alert('Erro', e?.message ?? 'Não foi possível iniciar a compra.');
+      }
+      setBuying(null);
+    }
+  }, [owned]);
+
+  const restore = useCallback(async () => {
+    try {
+      setLoading(true);
+      const { getPurchaseHistory } = await import('react-native-iap');
+      const history = await getPurchaseHistory();
+      const restored = { ...owned };
+      let count = 0;
+      history?.forEach((p) => {
+        if (SKUS.includes(p.productId) && !restored[p.productId]) {
+          restored[p.productId] = true;
+          count++;
+        }
+      });
+      setOwned(restored);
+      saveLocalPurchases(restored);
+      Alert.alert(
+        'Restaurar compras',
+        count > 0 ? `${count} recurso(s) restaurado(s)!` : 'Nenhuma compra encontrada nesta conta.',
+      );
+    } catch {
+      Alert.alert('Erro', 'Não foi possível restaurar. Verifique sua conexão.');
+    } finally {
+      setLoading(false);
+    }
+  }, [owned]);
+
+  const getPrice = (sku) => {
+    const p = products.find((x) => x.productId === sku);
+    return p?.localizedPrice ?? 'R$\u00a09,90';
+  };
+
+  return {
+    owned, products, loading, buying,
+    purchase, restore, getPrice,
+    hasCustomCards: !!owned[SKU_CUSTOM_CARDS],
+    hasSimulado:    !!owned[SKU_SIMULADO],
+  };
+}
+
+// ── Export: escolhe mock ou real automaticamente ──────────────────────────────
+export function usePremium() {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return IS_EXPO_GO ? usePremiumMock() : usePremiumReal();
+}
+
+
