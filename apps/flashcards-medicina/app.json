@@ -45,8 +45,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "SUBSTITUA_PELO_PROJECT_ID_DO_EAS"
+        "projectId": "171333f3-a746-4648-ad0c-ca64d3810a18"
       }
-    }
+    },
+    "owner": "julianagomes"
   }
 }
