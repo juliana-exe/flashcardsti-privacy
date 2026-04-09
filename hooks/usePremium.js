@@ -223,5 +223,3 @@ export function usePremium() {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   return IS_EXPO_GO ? usePremiumMock() : usePremiumReal();
 }
-
-
