@@ -1,0 +1,39 @@
+<!-- Ícone FlashCards Saúde - SVG para conversão -->
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fundo gradiente ciano → roxo -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#06B6D4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7C3AED;stop-opacity:1" />
+    </linearGradient>
+    
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- Background com bordas arredondadas -->
+  <rect width="1024" height="1024" rx="200" fill="url(#bgGradient)"/>
+  
+  <!-- Cruz médica (símbolo de saúde) -->
+  <g transform="translate(512, 512)" filter="url(#shadow)">
+    <!-- Vertical da cruz -->
+    <rect x="-60" y="-200" width="120" height="400" rx="20" fill="white" opacity="0.95"/>
+    <!-- Horizontal da cruz -->
+    <rect x="-200" y="-60" width="400" height="120" rx="20" fill="white" opacity="0.95"/>
+  </g>
+  
+  <!-- Contorno do flashcard estilizado -->
+  <g transform="translate(512, 680)" opacity="0.9">
+    <rect x="-180" y="-50" width="360" height="100" rx="12" fill="white" opacity="0.3" stroke="white" stroke-width="4"/>
+    <!-- Linhas simulando texto -->
+    <line x1="-150" y1="-20" x2="150" y2="-20" stroke="white" stroke-width="6" opacity="0.6" stroke-linecap="round"/>
+    <line x1="-150" y1="10" x2="100" y2="10" stroke="white" stroke-width="6" opacity="0.5" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Badge "SAÚDE" -->
+  <g transform="translate(512, 280)">
+    <rect x="-100" y="-35" width="200" height="70" rx="35" fill="#EF4444" opacity="0.9"/>
+    <text x="0" y="10" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="white" text-anchor="middle">SAÚDE</text>
+  </g>
+</svg>

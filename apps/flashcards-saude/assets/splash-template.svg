@@ -1,0 +1,47 @@
+<!-- Splash Screen FlashCards Saúde - SVG para conversão -->
+<svg width="1284" height="2778" viewBox="0 0 1284 2778" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="splashGradient" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" style="stop-color:#0D0D0D;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#1A1A1A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0D0D0D;stop-opacity:1" />
+    </linearGradient>
+    
+    <radialGradient id="glow">
+      <stop offset="0%" style="stop-color:#06B6D4;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#06B6D4;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background escuro -->
+  <rect width="1284" height="2778" fill="url(#splashGradient)"/>
+  
+  <!-- Glow effect atrás do logo -->
+  <circle cx="642" cy="1200" r="400" fill="url(#glow)"/>
+  
+  <!-- Logo - Cruz médica -->
+  <g transform="translate(642, 1200)">
+    <rect x="-40" y="-140" width="80" height="280" rx="15" fill="#06B6D4"/>
+    <rect x="-140" y="-40" width="280" height="80" rx="15" fill="#7C3AED"/>
+  </g>
+  
+  <!-- Título -->
+  <text x="642" y="1500" font-family="Arial, sans-serif" font-size="80" font-weight="bold" fill="#FFFFFF" text-anchor="middle">FlashCards</text>
+  <text x="642" y="1600" font-family="Arial, sans-serif" font-size="100" font-weight="bold" fill="#06B6D4" text-anchor="middle">SAÚDE</text>
+  
+  <!-- Subtítulo -->
+  <text x="642" y="1720" font-family="Arial, sans-serif" font-size="40" fill="#999999" text-anchor="middle">Enfermagem & Medicina</text>
+  
+  <!-- Loading indicator -->
+  <g transform="translate(642, 1900)">
+    <circle cx="-60" cy="0" r="12" fill="#06B6D4" opacity="0.8">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="0s"/>
+    </circle>
+    <circle cx="0" cy="0" r="12" fill="#7C3AED" opacity="0.8">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="0.5s"/>
+    </circle>
+    <circle cx="60" cy="0" r="12" fill="#EF4444" opacity="0.8">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="1s"/>
+    </circle>
+  </g>
+</svg>
