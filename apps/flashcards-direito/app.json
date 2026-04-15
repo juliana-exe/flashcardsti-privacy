@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "FlashCards Direito",
+    "name": "FlashCards Direito & Polícia",
     "slug": "flashcards-direito",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "../../assets/icon.png",
-    "description": "App de flashcards para concursos públicos de Direito. Estude Constitucional, Administrativo, Penal e mais.",
+    "description": "App de flashcards para concursos de Direito e Carreiras Policiais. Constitucional, Administrativo, Penal, Legislação Policial e mais.",
     "splash": {
       "image": "../../assets/splash.png",
       "resizeMode": "contain",

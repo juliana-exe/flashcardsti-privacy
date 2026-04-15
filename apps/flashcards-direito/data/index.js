@@ -1,50 +1,33 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  apps/flashcards-direito/data/index.js
+//  Agrega os módulos deste app e exporta MODULES para o seletor.
 //
-//  Estrutura de cada card:
-//  {
-//    id:         string único,
-//    banca:      'CESPE' | 'FCC' | 'VUNESP' | ... ,
-//    materia:    string (ex: 'Direito Constitucional'),
-//    nivel:      'Médio' | 'Superior',
-//    dificuldade:'Fácil' | 'Médio' | 'Difícil',
-//    frente:     string (pergunta / termo),
-//    verso:      string (resposta / definição),
-//  }
+//  Como adicionar um novo módulo:
+//    1. Crie data/nomeModulo.js com o array de cards (export default).
+//    2. Importe aqui e adicione um objeto em MODULES.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const cards = [
+import direitoCards        from './direito';
+import policiaisCards      from './carreirasPoliciais';
+
+export const MODULES = [
   {
-    id: 'dir_001',
-    banca: 'CESPE',
-    materia: 'Direito Constitucional',
-    nivel: 'Superior',
-    dificuldade: 'Fácil',
-    frente: 'O que é o princípio da legalidade?',
-    verso: 'Ninguém será obrigado a fazer ou deixar de fazer alguma coisa senão em virtude de lei (art. 5º, II, CF/88). Na Administração Pública, em sentido estrito, o administrador só pode fazer o que a lei expressamente autoriza.',
+    key:         'direito',
+    label:       'Direito',
+    description: 'Constitucional, Administrativo, Penal e mais',
+    accentColor: '#3B82F6',
+    cards:       direitoCards,
   },
   {
-    id: 'dir_002',
-    banca: 'FCC',
-    materia: 'Direito Administrativo',
-    nivel: 'Superior',
-    dificuldade: 'Médio',
-    frente: 'O que são atos administrativos vinculados?',
-    verso: 'São atos em que a lei não deixa qualquer margem de liberdade ao administrador. Preenchidos os requisitos legais, a Administração é obrigada a praticá-los exatamente como a lei determina, sem qualquer juízo de conveniência ou oportunidade.',
+    key:         'policial',
+    label:       'Carreiras Policiais',
+    description: 'Legislação, Armamento, Criminologia e mais',
+    accentColor: '#10B981',
+    cards:       policiaisCards,
   },
-  {
-    id: 'dir_003',
-    banca: 'VUNESP',
-    materia: 'Direito Penal',
-    nivel: 'Superior',
-    dificuldade: 'Difícil',
-    frente: 'Diferencie dolo direto de dolo eventual.',
-    verso: 'Dolo direto: o agente quer o resultado (representação + vontade). Dolo eventual: o agente não quer o resultado, mas assume o risco de produzi-lo ("se acontecer, tudo bem"). Fórmula de Frank: no dolo eventual, o agente aceita o resultado; na culpa consciente, acredita que pode evitá-lo.',
-  },
-  // ── Adicione mais cards aqui ou crie arquivos separados por matéria ──────
 ];
 
-export const CARDS = cards;
-
-export const BANCAS   = ['Todas', ...Array.from(new Set(cards.map((c) => c.banca)))];
-export const MATERIAS = ['Todas', ...Array.from(new Set(cards.map((c) => c.materia)))];
+// Derivados convenientes (união de todos os módulos)
+const ALL_CARDS = MODULES.flatMap((m) => m.cards);
+export const CARDS    = ALL_CARDS;
+export const MATERIAS = ['Todas', ...Array.from(new Set(ALL_CARDS.map((c) => c.materia)))];

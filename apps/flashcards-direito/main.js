@@ -54,12 +54,13 @@ import {
   PenLine,
   Timer,
   Star,
+  ChevronDown,
 } from 'lucide-react-native';
 
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as NavigationBar from 'expo-navigation-bar';
-import { CARDS, BANCAS, MATERIAS } from '@flashcards/data';
+import { MODULES } from '@flashcards/data';
 import { usePremium } from '@flashcards/core/hooks/usePremium';
 import PremiumStore from '@flashcards/core/screens/PremiumStore';
 import CustomCards from '@flashcards/core/screens/CustomCards';
@@ -200,15 +201,10 @@ const FlashCard = React.memo(function FlashCard({ card, onSwipeRight, onSwipeLef
         <Animated.View style={[styles.card, { width: CARD_W, height: CARD_H, backgroundColor: C.cardFront, borderColor: C.neonBorder }, frontStyle]}>
           {/* Tags */}
           <View style={styles.cardTopRow}>
-            <View style={[styles.badge, { borderColor: C.neonBorder }]}>
-              <Text style={[styles.badgeText, { color: C.neon }]}>{card.banca}</Text>
-            </View>
             <View style={[styles.badge, { borderColor: 'rgba(255,255,255,0.12)' }]}>
               <Text style={[styles.badgeText, { color: diffColor }]}>{card.dificuldade}</Text>
             </View>
           </View>
-
-          {/* Conteúdo central */}
           <View style={styles.cardCenter}>
             <View style={[styles.iconCircle, { backgroundColor: C.neonDim }]}>
               <BookOpen color={C.neon} size={30} strokeWidth={1.5} />
@@ -229,9 +225,6 @@ const FlashCard = React.memo(function FlashCard({ card, onSwipeRight, onSwipeLef
         <Animated.View style={[styles.card, { width: CARD_W, height: CARD_H, backgroundColor: C.cardBack, borderColor: C.purpleBorder }, backStyle]}>
           {/* Tags */}
           <View style={styles.cardTopRow}>
-            <View style={[styles.badge, { borderColor: C.purpleBorder }]}>
-              <Text style={[styles.badgeText, { color: C.purpleLight }]}>{card.banca}</Text>
-            </View>
             <View style={[styles.badge, { borderColor: 'rgba(255,255,255,0.12)' }]}>
               <Text style={[styles.badgeText, { color: diffColor }]}>{card.dificuldade}</Text>
             </View>
@@ -269,7 +262,7 @@ const FlashCard = React.memo(function FlashCard({ card, onSwipeRight, onSwipeLef
 // ─────────────────────────────────────────────────────────────────────────────
 //  COMPONENTE: Modal de Filtros
 // ─────────────────────────────────────────────────────────────────────────────
-function FilterModal({ visible, onClose, bancas, materias, niveis, onToggleBanca, onToggleMateria, onToggleNivel, onClear }) {
+function FilterModal({ visible, onClose, materias, onToggleMateria, onClear, allMaterias }) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -288,27 +281,10 @@ function FilterModal({ visible, onClose, bancas, materias, niveis, onToggleBanca
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} bounces={false} keyboardShouldPersistTaps="handled">
-            {/* Banca */}
-            <Text style={styles.filterGroupLabel}>BANCA</Text>
-            <View style={styles.chipsRow}>
-              {BANCAS.filter((b) => b !== 'Todas').map((b) => {
-                const active = bancas.has(b);
-                return (
-                  <TouchableOpacity
-                    key={b}
-                    style={[styles.chip, active && styles.chipActive]}
-                    onPress={() => onToggleBanca(b)}
-                  >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{b}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
             {/* Matéria */}
-            <Text style={[styles.filterGroupLabel, { marginTop: 22 }]}>MATÉRIA</Text>
+            <Text style={styles.filterGroupLabel}>MATÉRIA</Text>
             <View style={[styles.chipsRow, { marginBottom: 8 }]}>
-              {MATERIAS.filter((m) => m !== 'Todas').map((m) => {
+              {allMaterias.filter((m) => m !== 'Todas').map((m) => {
                 const active = materias.has(m);
                 return (
                   <TouchableOpacity
@@ -321,27 +297,6 @@ function FilterModal({ visible, onClose, bancas, materias, niveis, onToggleBanca
                 );
               })}
             </View>
-
-            {/* Nível */}
-            <Text style={[styles.filterGroupLabel, { marginTop: 22 }]}>NÍVEL DO CONCURSO</Text>
-            <View style={[styles.chipsRow, { marginBottom: 8 }]}>
-              {['Médio', 'Superior'].map((n) => {
-                const active = niveis.has(n);
-                const activeStyle = n === 'Superior'
-                  ? { backgroundColor: C.purpleDim, borderColor: C.purpleBorder }
-                  : { backgroundColor: C.neonDim, borderColor: C.neonBorder };
-                const activeTextColor = n === 'Superior' ? C.purpleLight : C.neon;
-                return (
-                  <TouchableOpacity
-                    key={n}
-                    style={[styles.chip, active && activeStyle]}
-                    onPress={() => onToggleNivel(n)}
-                  >
-                    <Text style={[styles.chipText, active && { color: activeTextColor }]}>{n}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
           </ScrollView>
 
           <TouchableOpacity style={styles.applyBtn} onPress={onClose}>
@@ -349,6 +304,63 @@ function FilterModal({ visible, onClose, bancas, materias, niveis, onToggleBanca
           </TouchableOpacity>
         </View>
       </View>
+    </Modal>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  COMPONENTE: Seletor rápido de módulo (bottom sheet)
+// ─────────────────────────────────────────────────────────────────────────────
+function ModulePickerSheet({ visible, onClose, modules, activeModuleKey, onSelect }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={onClose}>
+        <View
+          style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom + 12, 20) }]}
+          onStartShouldSetResponder={() => true}
+        >
+          {/* Cabeçalho */}
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Trocar Módulo</Text>
+            <TouchableOpacity onPress={onClose} style={styles.modalCloseBtn}>
+              <X color={C.textDim} size={20} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Lista de módulos */}
+          {modules.map((mod) => {
+            const isActive = mod.key === activeModuleKey;
+            return (
+              <TouchableOpacity
+                key={mod.key}
+                onPress={() => { if (!isActive) onSelect(mod.key); onClose(); }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  padding: 16,
+                  marginBottom: 10,
+                  borderRadius: 14,
+                  backgroundColor: isActive ? mod.accentColor + '18' : C.surface,
+                  borderWidth: 1,
+                  borderColor: isActive ? mod.accentColor + '55' : C.border,
+                }}
+                activeOpacity={isActive ? 1 : 0.75}
+              >
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: mod.accentColor, marginRight: 14 }} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: C.text, fontWeight: '700', fontSize: 15, marginBottom: 2 }}>{mod.label}</Text>
+                  <Text style={{ color: C.textDim, fontSize: 12 }}>{mod.description}</Text>
+                </View>
+                {isActive
+                  ? <Text style={{ color: mod.accentColor, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>ATIVO</Text>
+                  : <Text style={{ color: C.textMuted, fontSize: 13, fontWeight: '600' }}>→</Text>
+                }
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </TouchableOpacity>
     </Modal>
   );
 }
@@ -447,10 +459,99 @@ function ActionBar({ buttonsAnim, buttonsVisible, onToggle, onRevisar, onJaSei, 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+//  COMPONENTE: Seletor de Módulo
+// ─────────────────────────────────────────────────────────────────────────────
+function ModuleSelector({ modules, onSelect }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
+        <ScrollView
+          contentContainerStyle={{
+            paddingTop: insets.top + 28,
+            paddingHorizontal: 24,
+            paddingBottom: insets.bottom + 32,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Título */}
+          <Text style={{ fontSize: 28, fontWeight: '900', letterSpacing: 1.5, marginBottom: 4 }}>
+            <Text style={{ color: C.neon }}>FLASH</Text>
+            <Text style={{ color: C.text }}>CARDS</Text>
+          </Text>
+          <Text style={{ color: C.textMuted, fontSize: 12, letterSpacing: 1, marginBottom: 40 }}>
+            Escolha o módulo para estudar
+          </Text>
+
+          {/* Cards de módulo */}
+          {modules.map((mod) => (
+            <TouchableOpacity
+              key={mod.key}
+              style={{
+                backgroundColor: C.surface,
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: C.border,
+                padding: 24,
+                marginBottom: 16,
+              }}
+              onPress={() => onSelect(mod.key)}
+              activeOpacity={0.75}
+            >
+              {/* Pílula colorida */}
+              <View style={{
+                alignSelf: 'flex-start',
+                backgroundColor: mod.accentColor + '22',
+                borderWidth: 1,
+                borderColor: mod.accentColor + '55',
+                borderRadius: 8,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+                marginBottom: 14,
+              }}>
+                <Text style={{ color: mod.accentColor, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>
+                  MÓDULO
+                </Text>
+              </View>
+
+              <Text style={{ fontSize: 20, fontWeight: '800', color: C.text, marginBottom: 6 }}>
+                {mod.label}
+              </Text>
+              <Text style={{ fontSize: 13, color: C.textDim, marginBottom: 14, lineHeight: 19 }}>
+                {mod.description}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 12, color: C.textMuted }}>
+                  {mod.cards.length} cards
+                </Text>
+                <View style={{
+                  backgroundColor: mod.accentColor + '22',
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderWidth: 1,
+                  borderColor: mod.accentColor + '55',
+                }}>
+                  <Text style={{ color: mod.accentColor, fontSize: 12, fontWeight: '700' }}>
+                    Estudar →
+                  </Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    </GestureHandlerRootView>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 //  APP PRINCIPAL
 // ─────────────────────────────────────────────────────────────────────────────
-const STORAGE_KEY         = `${APP_STORAGE_PREFIX}:progress`;
-const STORAGE_FILTERS_KEY = `${APP_STORAGE_PREFIX}:filters`;
+const MODULE_STORAGE_KEY       = `${APP_STORAGE_PREFIX}:activeModule`;
+function storageKey(mod)       { return `${APP_STORAGE_PREFIX}:${mod}:progress`; }
+function filtersStorageKey(mod){ return `${APP_STORAGE_PREFIX}:${mod}:filters`; }
 
 // ── Utilitário: Fisher-Yates shuffle ─────────────────────────────────────────
 function shuffleArray(arr) {
@@ -464,9 +565,8 @@ function shuffleArray(arr) {
 
 function App() {
   const layout = useLayout();
-  const [bancaFilter,    setBancaFilter]   = useState(new Set());
+  const [activeModule,   setActiveModule]  = useState(null);
   const [materiaFilter,  setMateriaFilter] = useState(new Set());
-  const [nivelFilter,    setNivelFilter]   = useState(new Set());
   const [reviewOnly,     setReviewOnly]    = useState(false);
   const [showFilters,    setShowFilters]   = useState(false);
   const [buttonsVisible, setButtonsVisible] = useState(true);
@@ -482,6 +582,7 @@ function App() {
   const [showStore,       setShowStore]       = useState(false);
   const [showCustomCards, setShowCustomCards] = useState(false);
   const [showSimulado,    setShowSimulado]    = useState(false);
+  const [showModulePicker, setShowModulePicker] = useState(false);
 
   function openPremiumFeature(hasFeature, setter) {
     if (hasFeature) { setter(true); }
@@ -494,6 +595,31 @@ function App() {
 
   const [navBarHeight, setNavBarHeight] = useState(0);
   const [deckAreaHeight, setDeckAreaHeight] = useState(null);
+
+  // ── Dados do módulo ativo ─────────────────────────────────────────────────
+  const activeModuleObj = MODULES.find((m) => m.key === activeModule);
+  const ACTIVE_CARDS    = useMemo(
+    () => activeModuleObj ? activeModuleObj.cards : [],
+    [activeModule], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const ACTIVE_MATERIAS = useMemo(
+    () => ['Todas', ...Array.from(new Set(ACTIVE_CARDS.map((c) => c.materia)))],
+    [ACTIVE_CARDS],
+  );
+
+  // ── Carrega módulo salvo ao iniciar ───────────────────────────────────────
+  useEffect(() => {
+    AsyncStorage.getItem(MODULE_STORAGE_KEY)
+      .then((saved) => {
+        if (saved && MODULES.some((m) => m.key === saved)) {
+          setActiveModule(saved);
+        } else {
+          setLoaded(true); // sem módulo salvo → mostra seletor já "carregado"
+        }
+      })
+      .catch(() => setLoaded(true));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── Modo imersivo: esconde barra de navegação do Android ──────────────────
   useEffect(() => {
@@ -513,11 +639,15 @@ function App() {
     return () => sub.remove();
   }, []);
 
-  // ── Carrega progresso e filtros salvos ao abrir o app ───────────────────
+  // ── Carrega progresso e filtros quando módulo é selecionado ─────────────
   useEffect(() => {
+    if (!activeModule) return;
+    setLoaded(false);
+    setProgress({});
+    setMateriaFilter(new Set());
     Promise.all([
-      AsyncStorage.getItem(STORAGE_KEY),
-      AsyncStorage.getItem(STORAGE_FILTERS_KEY),
+      AsyncStorage.getItem(storageKey(activeModule)),
+      AsyncStorage.getItem(filtersStorageKey(activeModule)),
     ])
       .then(([rawProgress, rawFilters]) => {
         if (rawProgress) {
@@ -530,41 +660,53 @@ function App() {
         }
         if (rawFilters) {
           try {
-            const { bancas, materias, niveis } = JSON.parse(rawFilters);
-            if (Array.isArray(bancas))   setBancaFilter(new Set(bancas));
+            const { materias } = JSON.parse(rawFilters);
             if (Array.isArray(materias)) setMateriaFilter(new Set(materias));
-            if (Array.isArray(niveis))   setNivelFilter(new Set(niveis));
           } catch {}
         }
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeModule]);
 
   // ── Persiste progresso toda vez que muda ──────────────────────────────────
   useEffect(() => {
-    if (!loaded) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(progress)).catch(() => {});
-  }, [progress, loaded]);
+    if (!loaded || !activeModule) return;
+    AsyncStorage.setItem(storageKey(activeModule), JSON.stringify(progress)).catch(() => {});
+  }, [progress, loaded, activeModule]);
 
   // ── Persiste filtros toda vez que mudam ───────────────────────────────────
   useEffect(() => {
-    if (!loaded) return;
-    AsyncStorage.setItem(STORAGE_FILTERS_KEY, JSON.stringify({
-      bancas: [...bancaFilter],
+    if (!loaded || !activeModule) return;
+    AsyncStorage.setItem(filtersStorageKey(activeModule), JSON.stringify({
       materias: [...materiaFilter],
-      niveis: [...nivelFilter],
     })).catch(() => {});
-  }, [bancaFilter, materiaFilter, nivelFilter, loaded]);
+  }, [materiaFilter, loaded, activeModule]);
+
+  // ── Seleciona módulo e persiste a escolha ────────────────────────────────
+  const selectModule = useCallback((key) => {
+    if (key === null) {
+      AsyncStorage.removeItem(MODULE_STORAGE_KEY).catch(() => {});
+    } else {
+      AsyncStorage.setItem(MODULE_STORAGE_KEY, key).catch(() => {});
+    }
+    setActiveModule(key);
+    setLoaded(key === null); // seletor não precisa de loading
+    setReviewOnly(false);
+    setReviewSnapshot([]);
+    setReviewQueue([]);
+    setShuffled(false);
+    setShuffleOrder([]);
+    setStreak(0);
+  }, []);
 
   // Cards filtrados — apenas banca e matéria (estável, não depende de progress)
   const filteredCards = useMemo(() =>
-    CARDS.filter((c) =>
-      (bancaFilter.size   === 0 || bancaFilter.has(c.banca)) &&
-      (materiaFilter.size === 0 || materiaFilter.has(c.materia)) &&
-      (nivelFilter.size   === 0 || nivelFilter.has(c.nivel))
+    ACTIVE_CARDS.filter((c) =>
+      (materiaFilter.size === 0 || materiaFilter.has(c.materia))
     ),
-    [bancaFilter, materiaFilter, nivelFilter]
+    [ACTIVE_CARDS, materiaFilter]
   );
 
   // No modo Só Revisar usa o snapshot capturado ao entrar (lista fixa);
@@ -658,7 +800,7 @@ function App() {
     if (count === 0) { handleReset(); return; }
     Alert.alert(
       'Reiniciar deck?',
-      `Isso vai apagar o progresso de ${count} card${count > 1 ? 's' : ''} ${filteredCards.length < CARDS.length ? 'neste filtro' : 'do deck inteiro'}. Essa ação não pode ser desfeita.`,
+      `Isso vai apagar o progresso de ${count} card${count > 1 ? 's' : ''} ${filteredCards.length < ACTIVE_CARDS.length ? 'neste filtro' : 'do deck inteiro'}. Essa ação não pode ser desfeita.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Reiniciar', style: 'destructive', onPress: handleReset },
@@ -666,14 +808,6 @@ function App() {
       { cancelable: true }
     );
   }, [filteredCards, progress, handleReset]);
-
-  const handleToggleBanca = useCallback((b) => {
-    setBancaFilter((prev) => {
-      const next = new Set(prev);
-      next.has(b) ? next.delete(b) : next.add(b);
-      return next;
-    });
-  }, []);
 
   const handleToggleMateria = useCallback((m) => {
     setMateriaFilter((prev) => {
@@ -683,18 +817,8 @@ function App() {
     });
   }, []);
 
-  const handleToggleNivel = useCallback((n) => {
-    setNivelFilter((prev) => {
-      const next = new Set(prev);
-      next.has(n) ? next.delete(n) : next.add(n);
-      return next;
-    });
-  }, []);
-
   const handleClearFilters = useCallback(() => {
-    setBancaFilter(new Set());
     setMateriaFilter(new Set());
-    setNivelFilter(new Set());
     setReviewOnly(false);
     setReviewSnapshot([]);
     setReviewQueue([]);
@@ -732,7 +856,7 @@ function App() {
 
   const isFinished = remaining.length === 0 && orderedCards.length > 0;
   const noCards    = orderedCards.length === 0;
-  const filtersOn  = bancaFilter.size > 0 || materiaFilter.size > 0 || nivelFilter.size > 0 || reviewOnly;
+  const filtersOn  = materiaFilter.size > 0 || reviewOnly;
   const cardIndex  = orderedCards.length - remaining.length;
 
   // Limita altura do card ao espaço real disponível (evita overlap com barra de progresso)
@@ -760,6 +884,11 @@ function App() {
     opacity: interpolate(loadingAnim.value, [0, 0.5, 1], [0.6, 1, 0.6], Extrapolation.CLAMP),
   }));
 
+  // Mostra o seletor de módulo se nenhum estiver ativo (após carregamento inicial)
+  if (loaded && !activeModule) {
+    return <ModuleSelector modules={MODULES} onSelect={selectModule} />;
+  }
+
   if (!loaded) {
     return (
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -769,7 +898,7 @@ function App() {
             <Text style={{ color: C.text }}>CARDS</Text>
             <Text style={{ color: C.textDim }}> DIREITO</Text>
           </Text>
-          <Text style={{ color: C.textMuted, fontSize: 12, letterSpacing: 1 }}>Concursos Públicos</Text>
+          <Text style={{ color: C.textMuted, fontSize: 12, letterSpacing: 1 }}>FlashCards de Estudo</Text>
           <View style={{ marginTop: 24, width: 120, height: 3, backgroundColor: C.surface2, borderRadius: 2, overflow: 'hidden' }}>
             <Animated.View style={[{ height: '100%', backgroundColor: C.neon, borderRadius: 2 }, loadingBarStyle]} />
           </View>
@@ -785,14 +914,13 @@ function App() {
 
         {/* ── HEADER ──────────────────────────────────────────────────── */}
         <View style={styles.header}>
-          <View>
+          <TouchableOpacity onPress={() => selectModule(null)} activeOpacity={0.7}>
             <Text style={styles.headerTitle}>
               <Text style={{ color: C.neon }}>FLASH</Text>
               <Text style={{ color: C.text }}>CARDS</Text>
-              <Text style={{ color: C.textDim }}> DIREITO</Text>
             </Text>
-            <Text style={styles.headerSub}>Concursos Públicos</Text>
-          </View>
+            <Text style={styles.headerSub}>{activeModuleObj?.label ?? 'Concursos Públicos'}</Text>
+          </TouchableOpacity>
           <View style={styles.headerActions}>
             {/* Streak */}
             {streak >= 3 && (
@@ -836,7 +964,7 @@ function App() {
         >
           <Filter color={filtersOn ? C.neon : C.textDim} size={18} />
           <Text style={[styles.filterBarTxt, { color: filtersOn ? C.neon : C.textDim }]}>
-            {filtersOn ? 'Filtro ativo — toque para alterar' : 'Filtrar por matéria ou banca'}
+            {filtersOn ? 'Filtro ativo — toque para alterar' : 'Filtrar por matéria'}
           </Text>
           {filtersOn && <View style={styles.filterActiveDot} />}
         </TouchableOpacity>
@@ -901,25 +1029,9 @@ function App() {
                 <Text style={[styles.pillText, styles.pillTextRed]}>Só Revisar  ✕</Text>
               </TouchableOpacity>
             )}
-            {[...bancaFilter].map((b) => (
-              <TouchableOpacity key={b} style={styles.pill} onPress={() => handleToggleBanca(b)}>
-                <Text style={styles.pillText}>{b}  ✕</Text>
-              </TouchableOpacity>
-            ))}
             {[...materiaFilter].map((m) => (
               <TouchableOpacity key={m} style={styles.pill} onPress={() => handleToggleMateria(m)}>
                 <Text style={styles.pillText}>{m}  ✕</Text>
-              </TouchableOpacity>
-            ))}
-            {[...nivelFilter].map((n) => (
-              <TouchableOpacity
-                key={n}
-                style={[styles.pill, n === 'Superior' ? styles.pillPurple : styles.pillNeon]}
-                onPress={() => handleToggleNivel(n)}
-              >
-                <Text style={[styles.pillText, n === 'Superior' ? styles.pillTextPurple : styles.pillTextNeon]}>
-                  {n}  ✕
-                </Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -976,13 +1088,19 @@ function App() {
       <FilterModal
         visible={showFilters}
         onClose={() => setShowFilters(false)}
-        bancas={bancaFilter}
         materias={materiaFilter}
-        niveis={nivelFilter}
-        onToggleBanca={handleToggleBanca}
         onToggleMateria={handleToggleMateria}
-        onToggleNivel={handleToggleNivel}
         onClear={handleClearFilters}
+        allMaterias={ACTIVE_MATERIAS}
+      />
+
+      {/* ── SELETOR RÁPIDO DE MÓDULO ──────────────────────────── */}
+      <ModulePickerSheet
+        visible={showModulePicker}
+        onClose={() => setShowModulePicker(false)}
+        modules={MODULES}
+        activeModuleKey={activeModule}
+        onSelect={selectModule}
       />
 
       {/* ── PREMIUM STORE ───────────────────────────────────────────── */}
@@ -1022,8 +1140,19 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   headerTitle: { fontSize: 22, fontWeight: '900', letterSpacing: 1.5 },
-  headerSub: { fontSize: 11, color: C.textMuted, letterSpacing: 1, marginTop: 2 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Botão de troca de módulo no header
+  modulePickerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+    paddingVertical: 3,
+    paddingHorizontal: 2,
+    alignSelf: 'flex-start',
+  },
+  modulePickerDot: { width: 7, height: 7, borderRadius: 4 },
+  modulePickerLabel: { fontSize: 11, color: C.textDim, letterSpacing: 0.5, fontWeight: '600' },
   headerIconBtn: {
     width: 36, height: 36, borderRadius: 10,
     backgroundColor: C.surface, borderWidth: 1, borderColor: C.border,
