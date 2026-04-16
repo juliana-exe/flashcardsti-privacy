@@ -33,3 +33,7 @@ eas-build-flashcards-ti.log
 # Arquivos sensíveis
 credentials.json
 service-account-*.json
+
+# Temporários locais de análise de pacotes
+apps/flashcards-ti/tmp_pkg/
+apps/flashcards-ti/*.tgz
