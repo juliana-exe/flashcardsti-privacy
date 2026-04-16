@@ -27,6 +27,8 @@ Thumbs.db
 *.mobileprovision
 *.orig.*
 google-service-account.json
+tmp-eas-logs/
+eas-build-flashcards-ti.log
 
 # Arquivos sensíveis
 credentials.json

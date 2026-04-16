@@ -151,12 +151,13 @@ function usePremiumReal() {
         const iap = await import('react-native-iap');
         const {
           initConnection, endConnection, getProducts,
-          getPurchaseHistory, purchaseErrorListener,
+          getPurchaseHistory, getAvailablePurchases, purchaseErrorListener,
           purchaseUpdatedListener, finishTransaction,
         } = iap;
 
-        const local = await loadLocalPurchases();
-        if (mounted) setOwned(local);
+        // Segurança: em produção, o cache local não é fonte de verdade.
+        // O entitlement premium só é concedido após validação pela Play Store.
+        if (mounted) setOwned({});
 
         await initConnection();
 
@@ -182,10 +183,14 @@ function usePremiumReal() {
           if (mounted) setBuying(null);
         });
 
-        const history = await getPurchaseHistory();
-        if (mounted && history?.length) {
-          const restored = { ...local };
-          history.forEach((p) => {
+        const [history, available] = await Promise.all([
+          getPurchaseHistory(),
+          getAvailablePurchases(),
+        ]);
+
+        if (mounted) {
+          const restored = {};
+          [...(history ?? []), ...(available ?? [])].forEach((p) => {
             if (SKUS.includes(p.productId)) restored[p.productId] = true;
           });
           setOwned(restored);
@@ -195,7 +200,7 @@ function usePremiumReal() {
         const prods = await getProducts({ skus: SKUS });
         if (mounted) setProducts(prods);
       } catch {
-        // Sem conexão ou erro de billing — usa cache local
+        // Sem conexão ou erro de billing: mantém premium bloqueado até validação online
       } finally {
         if (mounted) setLoading(false);
       }

@@ -53,7 +53,6 @@ import {
   Flame,
   PenLine,
   Timer,
-  Star,
 } from 'lucide-react-native';
 
 import * as Haptics from 'expo-haptics';
@@ -64,6 +63,7 @@ import { usePremium } from '@flashcards/core/hooks/usePremium';
 import PremiumStore from '@flashcards/core/screens/PremiumStore';
 import CustomCards from '@flashcards/core/screens/CustomCards';
 import Simulado from '@flashcards/core/screens/Simulado';
+import AdBanner from '@flashcards/core/screens/AdBanner';
 import C from '@flashcards/theme';
 import { APP_STORAGE_PREFIX } from '@flashcards/app-config';
 
@@ -408,6 +408,96 @@ function EmptyState({ message, onReset, resetLabel = 'Reiniciar Deck' }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+//  COMPONENTE: Tour guiado (primeiro uso)
+// ─────────────────────────────────────────────────────────────────────────────
+const TOUR_STEPS = [
+  {
+    title: 'Toque para revelar a resposta',
+    body: 'Veja o termo na frente. Pense na resposta, depois toque para revelar a definição no verso. Assim você testa sua memória de verdade.',
+    tip: 'Dica: pense antes de olhar a resposta — faz enorme diferença na retenção!',
+  },
+  {
+    title: 'Marque o que você já sabe',
+    body: 'Deslize para a DIREITA (→) se você acertou e já domina aquele conteúdo. Ele sai de circulação para focar no que falta.',
+    tip: 'Deslize rápido e com decisão. Sem receio — você sempre pode reabrir depois.',
+  },
+  {
+    title: 'Marque o que precisa revisar',
+    body: 'Deslize para a ESQUERDA (←) se errou ou não tem certeza. Ele volta pro deck para revisar. Use Filtros para focar em uma matéria por vez.',
+    tip: 'Segure a barra de progresso para reiniciar o deck quando quiser começar do zero.',
+  },
+  {
+    title: 'Use Filtros para estudar com foco',
+    body: 'Clique no botão "Filtrar por matéria ou banca" para escolher exatamente o que estudar. Combine banca, matéria e nível para sessões estratégicas.',
+    tip: 'Exemplo: estude só "Redes de Computadores" com a banca "CESPE" para ficar fera naquele tema específico.',
+  },
+  {
+    title: 'Reinicie o deck a qualquer momento',
+    body: 'Segure (long press) a BARRA DE PROGRESSO por alguns segundos para resetar todos os cards. Perfeito para refazer um deck do zero ou limpar filtros antigos.',
+    tip: 'Isso zera seu progresso apenas no filtro atual — se tiver filtros ativos, só aqueles cards são resetados.',
+  },
+  {
+    title: 'Modo "Só Revisar" — domine suas fraquezas',
+    body: 'Depois de marcar cards como "Revisar", toque em "Só Revisar" no menu inferior para estudar APENAS os cards que você errou.',
+    tip: 'Estratégia vencedora: estude um deck inteiro, depois use "Só Revisar" para consolidar os erros. Repita até dominar!',
+  },
+  {
+    title: 'Embaralhe para variar seu estudo',
+    body: 'Toque no ícone de shuffle (↻) no topo para embaralhar os cards. Assim você não decora a ordem — testa memória de verdade.',
+    tip: 'Use embaralhe quando já conhecer bem um deck. No início, a ordem pode ajudar a criar contexto.',
+  },
+  {
+    title: 'Outras funcionalidades premium',
+    body: 'No topo você tem: Simulados (prova real em tempo), Cards Personalizados (adicione seus próprios cards), e Shuffle para embaralhar. Reabra este tour a qualquer hora com long press no título "FLASHCARDS TI".',
+    tip: 'Alguns recursos são premium — estude gratuitamente com os cards fornecidos ou considere o plano mensal para + funcionalidades!',
+  },
+];
+
+function TourModal({ visible, step, onNext, onClose }) {
+  const insets = useSafeAreaInsets();
+  const current = TOUR_STEPS[step] ?? TOUR_STEPS[0];
+  const isLast = step >= TOUR_STEPS.length - 1;
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.tourOverlay}>
+        <View style={[styles.tourSheet, { paddingBottom: Math.max(insets.bottom + 14, 20) }]}>
+          <View style={styles.tourTopRow}>
+            <View style={styles.tourStepBadge}>
+              <Text style={styles.tourStepText}>Passo {step + 1} de {TOUR_STEPS.length}</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.tourSkipBtn}>
+              <Text style={styles.tourSkipText}>Pular</Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.tourTitle}>{current.title}</Text>
+          <Text style={styles.tourBody}>{current.body}</Text>
+
+          <View style={styles.tourTipBox}>
+            <Text style={styles.tourTipLabel}>DICA</Text>
+            <Text style={styles.tourTipText}>{current.tip}</Text>
+          </View>
+
+          <View style={styles.tourDotsRow}>
+            {TOUR_STEPS.map((_, idx) => (
+              <View
+                key={`tour-dot-${idx}`}
+                style={[styles.tourDot, idx === step && styles.tourDotActive]}
+              />
+            ))}
+          </View>
+
+          <TouchableOpacity style={styles.tourNextBtn} onPress={onNext}>
+            <Text style={styles.tourNextText}>{isLast ? 'Começar a estudar' : 'Próximo'}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 //  COMPONENTE: ActionBar — botões que somem/aparecem
 // ─────────────────────────────────────────────────────────────────────────────
 function ActionBar({ buttonsAnim, buttonsVisible, onToggle, onRevisar, onJaSei, navBarHeight = 0 }) {
@@ -451,6 +541,7 @@ function ActionBar({ buttonsAnim, buttonsVisible, onToggle, onRevisar, onJaSei, 
 // ─────────────────────────────────────────────────────────────────────────────
 const STORAGE_KEY         = `${APP_STORAGE_PREFIX}:progress`;
 const STORAGE_FILTERS_KEY = `${APP_STORAGE_PREFIX}:filters`;
+const STORAGE_TOUR_KEY    = `${APP_STORAGE_PREFIX}:tour_seen_v1`;
 
 // ── Utilitário: Fisher-Yates shuffle ─────────────────────────────────────────
 function shuffleArray(arr) {
@@ -469,6 +560,8 @@ function App() {
   const [nivelFilter,    setNivelFilter]   = useState(new Set());
   const [reviewOnly,     setReviewOnly]    = useState(false);
   const [showFilters,    setShowFilters]   = useState(false);
+  const [showTour,       setShowTour]      = useState(false);
+  const [tourStep,       setTourStep]      = useState(0);
   const [buttonsVisible, setButtonsVisible] = useState(true);
   const [shuffled,       setShuffled]      = useState(false);
   const [shuffleOrder,   setShuffleOrder]  = useState([]);
@@ -487,6 +580,27 @@ function App() {
     if (hasFeature) { setter(true); }
     else { setShowStore(true); }
   }
+
+  const closeTour = useCallback((saveSeen = true) => {
+    setShowTour(false);
+    setTourStep(0);
+    if (saveSeen) {
+      AsyncStorage.setItem(STORAGE_TOUR_KEY, '1').catch(() => {});
+    }
+  }, []);
+
+  const openTour = useCallback(() => {
+    setTourStep(0);
+    setShowTour(true);
+  }, []);
+
+  const nextTourStep = useCallback(() => {
+    if (tourStep >= TOUR_STEPS.length - 1) {
+      closeTour(true);
+      return;
+    }
+    setTourStep((prev) => prev + 1);
+  }, [tourStep, closeTour]);
 
   // progress: { [cardId]: 'know' | 'review' }
   const [progress,       setProgress]      = useState({});
@@ -518,8 +632,9 @@ function App() {
     Promise.all([
       AsyncStorage.getItem(STORAGE_KEY),
       AsyncStorage.getItem(STORAGE_FILTERS_KEY),
+      AsyncStorage.getItem(STORAGE_TOUR_KEY),
     ])
-      .then(([rawProgress, rawFilters]) => {
+      .then(([rawProgress, rawFilters, rawTourSeen]) => {
         if (rawProgress) {
           try {
             const parsed = JSON.parse(rawProgress);
@@ -535,6 +650,9 @@ function App() {
             if (Array.isArray(materias)) setMateriaFilter(new Set(materias));
             if (Array.isArray(niveis))   setNivelFilter(new Set(niveis));
           } catch {}
+        }
+        if (rawTourSeen !== '1') {
+          setShowTour(true);
         }
       })
       .catch(() => {})
@@ -785,14 +903,14 @@ function App() {
 
         {/* ── HEADER ──────────────────────────────────────────────────── */}
         <View style={styles.header}>
-          <View>
+          <TouchableOpacity onLongPress={openTour} delayLongPress={600}>
             <Text style={styles.headerTitle}>
               <Text style={{ color: C.neon }}>FLASH</Text>
               <Text style={{ color: C.text }}>CARDS</Text>
               <Text style={{ color: C.textDim }}> TI</Text>
             </Text>
             <Text style={styles.headerSub}>Concursos Públicos</Text>
-          </View>
+          </TouchableOpacity>
           <View style={styles.headerActions}>
             {/* Streak */}
             {streak >= 3 && (
@@ -880,6 +998,9 @@ function App() {
             <Text style={[styles.statLbl, reviewOnly && { color: C.red }]}>Revisar</Text>
           </TouchableOpacity>
         </View>
+
+        {/* ── ANÚNCIO ADMOB ────────────────────────────────────────────── */}
+        <AdBanner />
 
         {/* ── BARRA DE PROGRESSO DO DECK (long press = reiniciar) ───── */}
         <TouchableOpacity
@@ -999,6 +1120,14 @@ function App() {
       <Modal visible={showSimulado} animationType="slide" onRequestClose={() => setShowSimulado(false)}>
         <Simulado onClose={() => setShowSimulado(false)} />
       </Modal>
+
+      {/* ── TOUR GUIADO ──────────────────────────────────────────────── */}
+      <TourModal
+        visible={showTour}
+        step={tourStep}
+        onNext={nextTourStep}
+        onClose={() => closeTour(true)}
+      />
 
     </GestureHandlerRootView>
   );
@@ -1346,6 +1475,114 @@ const styles = StyleSheet.create({
     paddingVertical: 14, alignItems: 'center', marginTop: 28,
   },
   applyBtnText: { fontSize: 15, fontWeight: '800', color: C.bg, letterSpacing: 0.5 },
+
+  // ── TOUR ─────────────────────────────────────────────────────────────────
+  tourOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.82)',
+    justifyContent: 'flex-end',
+    padding: 20,
+  },
+  tourSheet: {
+    backgroundColor: C.surface,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: C.neonBorder,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+  },
+  tourTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  tourStepBadge: {
+    backgroundColor: C.neonDim,
+    borderWidth: 1,
+    borderColor: C.neonBorder,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  tourStepText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: C.neon,
+  },
+  tourSkipBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  tourSkipText: {
+    fontSize: 12,
+    color: C.textDim,
+    fontWeight: '700',
+  },
+  tourTitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    color: C.text,
+    fontWeight: '900',
+    marginBottom: 8,
+  },
+  tourBody: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: C.textDim,
+  },
+  tourTipBox: {
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: C.purpleBorder,
+    backgroundColor: C.purpleDim,
+    borderRadius: 14,
+    padding: 12,
+    gap: 4,
+  },
+  tourTipLabel: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1.2,
+    color: C.purpleLight,
+  },
+  tourTipText: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: C.text,
+  },
+  tourDotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 16,
+    marginBottom: 14,
+  },
+  tourDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: C.textMuted,
+    opacity: 0.5,
+  },
+  tourDotActive: {
+    width: 20,
+    backgroundColor: C.neon,
+    opacity: 1,
+  },
+  tourNextBtn: {
+    backgroundColor: C.neon,
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  tourNextText: {
+    fontSize: 15,
+    fontWeight: '900',
+    color: C.bg,
+    letterSpacing: 0.4,
+  },
 });
 
 function Root() {

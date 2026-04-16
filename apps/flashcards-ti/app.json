@@ -2,7 +2,7 @@
   "expo": {
     "name": "FlashCards TI",
     "slug": "flashcards-ti",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
@@ -23,8 +23,10 @@
         "backgroundColor": "#0D0D0D"
       },
       "package": "com.dev.flashcardsti",
-      "versionCode": 14,
-      "permissions": [],
+      "versionCode": 15,
+      "permissions": [
+        "com.google.android.gms.permission.AD_ID"
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
@@ -40,6 +42,14 @@
         "react-native-iap",
         {
           "paymentProvider": "Play Store"
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-9089334074832265~4644504975",
+          "iosAppId": "ca-app-pub-9089334074832265~4644504975",
+          "userTrackingUsageDescription": "A opção de rastreamento permite nos oferecer anúncios mais relevantes"
         }
       ]
     ],
