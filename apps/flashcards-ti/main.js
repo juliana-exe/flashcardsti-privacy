@@ -5,7 +5,7 @@
 
 import { registerRootComponent } from 'expo';
 
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -60,6 +60,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as NavigationBar from 'expo-navigation-bar';
 import { CARDS, BANCAS, MATERIAS } from '@flashcards/data';
 import { usePremium } from '@flashcards/core/hooks/usePremium';
+import { useAdMob } from '@flashcards/core/hooks/useAdMob';
 import PremiumStore from '@flashcards/core/screens/PremiumStore';
 import CustomCards from '@flashcards/core/screens/CustomCards';
 import Simulado from '@flashcards/core/screens/Simulado';
@@ -90,6 +91,22 @@ function useLayout() {
 }
 
 const DIFF_COLOR = { 'Fácil': C.neon, 'Médio': C.gold, 'Difícil': C.red };
+
+let SafeInterstitialAd = null;
+let SafeAdEventType = null;
+let SafeTestIds = null;
+try {
+  const mod = require('react-native-google-mobile-ads');
+  SafeInterstitialAd = mod?.InterstitialAd ?? null;
+  SafeAdEventType = mod?.AdEventType ?? null;
+  SafeTestIds = mod?.TestIds ?? null;
+} catch (_) {
+  SafeInterstitialAd = null;
+  SafeAdEventType = null;
+  SafeTestIds = null;
+}
+
+const INTERSTITIAL_MIN_INTERVAL_MS = 10 * 60 * 1000;
 
 // CARDS, BANCAS e MATERIAS são importados de ./data.js
 
@@ -572,6 +589,12 @@ function App() {
 
   // ── Premium / IAP ─────────────────────────────────────────────────────────
   const premium = usePremium();
+  const { interstitialAdId, consentResolved, canRequestAds, requestNonPersonalizedAdsOnly } = useAdMob();
+  const shouldShowAds = consentResolved && canRequestAds && !premium.loading && !premium.hasAnyPremium;
+  const interstitialRef = useRef(null);
+  const interstitialReadyRef = useRef(false);
+  const lastInterstitialAtRef = useRef(0);
+  const interstitialShownForCompletionRef = useRef(false);
   const [showStore,       setShowStore]       = useState(false);
   const [showCustomCards, setShowCustomCards] = useState(false);
   const [showSimulado,    setShowSimulado]    = useState(false);
@@ -853,6 +876,70 @@ function App() {
   const filtersOn  = bancaFilter.size > 0 || materiaFilter.size > 0 || nivelFilter.size > 0 || reviewOnly;
   const cardIndex  = orderedCards.length - remaining.length;
 
+  // Pré-carrega e mantém interstitial pronto para exibir somente em momentos naturais.
+  useEffect(() => {
+    if (!shouldShowAds || !SafeInterstitialAd || !SafeAdEventType || !interstitialAdId) {
+      interstitialRef.current = null;
+      interstitialReadyRef.current = false;
+      return;
+    }
+
+    const unitId = __DEV__ && SafeTestIds?.INTERSTITIAL ? SafeTestIds.INTERSTITIAL : interstitialAdId;
+    const ad = SafeInterstitialAd.createForAdRequest(unitId, {
+      requestNonPersonalizedAdsOnly,
+    });
+    interstitialRef.current = ad;
+    interstitialReadyRef.current = false;
+
+    const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
+      interstitialReadyRef.current = true;
+    });
+
+    const reload = () => {
+      interstitialReadyRef.current = false;
+      ad.load();
+    };
+
+    const unsubClosed = ad.addAdEventListener(SafeAdEventType.CLOSED, reload);
+    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, () => {
+      interstitialReadyRef.current = false;
+    });
+
+    ad.load();
+
+    return () => {
+      unsubLoaded?.();
+      unsubClosed?.();
+      unsubError?.();
+      interstitialRef.current = null;
+      interstitialReadyRef.current = false;
+    };
+  }, [shouldShowAds, interstitialAdId, requestNonPersonalizedAdsOnly]);
+
+  // Exibe interstitial ao concluir deck (somente não premium e com limite de frequência).
+  useEffect(() => {
+    if (!isFinished) {
+      interstitialShownForCompletionRef.current = false;
+      return;
+    }
+
+    if (!shouldShowAds || interstitialShownForCompletionRef.current) return;
+
+    const now = Date.now();
+    if (now - lastInterstitialAtRef.current < INTERSTITIAL_MIN_INTERVAL_MS) return;
+
+    const interstitial = interstitialRef.current;
+    if (!interstitial || !interstitialReadyRef.current) return;
+
+    try {
+      interstitial.show();
+      interstitialShownForCompletionRef.current = true;
+      lastInterstitialAtRef.current = now;
+    } catch {
+      // Falha silenciosa: usuário segue sem bloqueio de fluxo.
+    }
+  }, [isFinished, shouldShowAds]);
+
   // Limita altura do card ao espaço real disponível (evita overlap com barra de progresso)
   const effectiveCardH = deckAreaHeight != null && deckAreaHeight > 80
     ? Math.min(layout.cardH, deckAreaHeight - 20)
@@ -1000,7 +1087,7 @@ function App() {
         </View>
 
         {/* ── ANÚNCIO ADMOB ────────────────────────────────────────────── */}
-        <AdBanner />
+        {shouldShowAds && <AdBanner requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly} />}
 
         {/* ── BARRA DE PROGRESSO DO DECK (long press = reiniciar) ───── */}
         <TouchableOpacity

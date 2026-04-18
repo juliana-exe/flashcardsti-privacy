@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { ADMOB_BANNER_ID } from '../hooks/useAdMob';
 
 let SafeMobileAds = null;
 let SafeBannerAd = null;
@@ -26,18 +27,12 @@ try {
  * ⚠️ Configure o BANNER_ID com seu ID real do AdMob
  */
 
-// Banner Ad Unit ID real do AdMob
-const BANNER_ID = 'ca-app-pub-9089334074832265/4670237319'; // ID real (produção)
-
-export default function AdBanner() {
+export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
   const [bannerError, setBannerError] = useState(false);
-  const adUnitId = __DEV__ && SafeTestIds?.BANNER ? SafeTestIds.BANNER : BANNER_ID;
+  const adUnitId = __DEV__ && SafeTestIds?.BANNER ? SafeTestIds.BANNER : ADMOB_BANNER_ID;
 
   useEffect(() => {
     setBannerError(false);
-    if (SafeMobileAds) {
-      SafeMobileAds().initialize().catch(() => {});
-    }
   }, []);
 
   if (bannerError) {
@@ -54,7 +49,7 @@ export default function AdBanner() {
       <SafeBannerAd
         unitId={adUnitId}
         size={SafeBannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-        requestOptions={{ requestNonPersonalizedAdsOnly: true }}
+        requestOptions={{ requestNonPersonalizedAdsOnly }}
         onAdFailedToLoad={(error) => {
           console.warn('[AdMob] Banner falhou a carregar:', error);
           setBannerError(true);

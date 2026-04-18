@@ -123,6 +123,7 @@ function usePremiumMock() {
     getPrice: () => 'R$ 9,90',
     hasCustomCards: !!owned[SKU_CUSTOM_CARDS],
     hasSimulado:    !!owned[SKU_SIMULADO],
+    hasAnyPremium:  !!owned[SKU_CUSTOM_CARDS] || !!owned[SKU_SIMULADO],
   };
 }
 
@@ -266,6 +267,7 @@ function usePremiumReal() {
     purchase, restore, getPrice,
     hasCustomCards: !!owned[SKU_CUSTOM_CARDS],
     hasSimulado:    !!owned[SKU_SIMULADO],
+    hasAnyPremium:  !!owned[SKU_CUSTOM_CARDS] || !!owned[SKU_SIMULADO],
   };
 }
 

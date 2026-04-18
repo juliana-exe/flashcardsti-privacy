@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards TI Concursos</title>
+  <meta name="description" content="Flashcards TI Concursos: revise conteúdos de tecnologia para concursos públicos com flashcards, simulados, filtros por matéria e estudo personalizado.">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0D0D0D;
+      --surface: #1A1A1A;
+      --surface2: #222222;
+      --border: #2A2A2A;
+      --neon: #00FF41;
+      --neonDim: rgba(0,255,65,0.12);
+      --neonBorder: rgba(0,255,65,0.30);
+      --purple: #7B2FBE;
+      --purpleLight: #B47FFF;
+      --text: #E8E8E8;
+      --textDim: #999999;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(0,255,65,0.12), transparent 26%),
+        radial-gradient(circle at 88% 12%, rgba(123,47,190,0.22), transparent 24%),
+        linear-gradient(180deg, #090909 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(13,13,13,0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 0;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--neon), var(--purpleLight));
+      box-shadow: 0 0 20px rgba(0,255,65,0.5);
+    }
+    .brand strong {
+      display: block;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .brand span { display: block; color: var(--textDim); font-size: 0.83rem; }
+    .nav { display: flex; gap: 18px; flex-wrap: wrap; color: var(--textDim); }
+    .nav a:hover, .footer-links a:hover { color: var(--neon); }
+
+    .hero { padding: 68px 0 34px; }
+    .hero-grid {
+      display: grid; gap: 24px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    }
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.012));
+      box-shadow: 0 0 0 1px rgba(0,255,65,0.12), 0 20px 60px rgba(0,0,0,0.36);
+    }
+    .hero-copy { padding: 38px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 999px;
+      border: 1px solid var(--neonBorder);
+      background: rgba(255,255,255,0.03);
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em;
+    }
+    .eyebrow::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 16px rgba(0,255,65,0.55);
+    }
+    h1, h2, h3 { font-family: "Orbitron", sans-serif; }
+    h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    .accent { color: var(--neon); }
+    .lead { color: var(--textDim); line-height: 1.8; max-width: 64ch; }
+    .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 24px 0; }
+    .button, .ghost-button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 52px; padding: 0 20px; border-radius: 14px; font-weight: 700;
+    }
+    .button {
+      color: #07110a;
+      background: linear-gradient(135deg, var(--neon), #8cffaa);
+      box-shadow: 0 18px 38px rgba(0,255,65,0.18);
+    }
+    .ghost-button { color: var(--text); background: var(--neonDim); border: 1px solid var(--neonBorder); }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+    .stat { padding: 16px; border-radius: 18px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); }
+    .stat strong { display: block; margin-bottom: 6px; color: var(--neon); }
+    .stat span { color: var(--textDim); line-height: 1.55; }
+
+    .hero-visual { padding: 28px; }
+    .device {
+      width: min(100%, 330px); margin: 0 auto; padding: 22px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #141414, #101010);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .app-card {
+      padding: 22px; border-radius: 24px; text-align: center;
+      border: 1px solid var(--neonBorder);
+      background: radial-gradient(circle at top, rgba(0,255,65,0.16), transparent 36%), linear-gradient(180deg, #111111, #1A1A1A);
+    }
+    .app-card img {
+      width: 112px; height: 112px; border-radius: 24px;
+      display: block; margin: 0 auto 18px;
+      box-shadow: 0 0 30px rgba(0,255,65,0.2);
+    }
+
+    section { padding: 20px 0; }
+    .section-header h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); }
+    .section-header p { margin: 0; color: var(--textDim); line-height: 1.8; }
+    .grid-3, .grid-2, .grid-4 { display: grid; gap: 18px; }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .card {
+      position: relative;
+      padding: 24px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border);
+    }
+    .card h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .card p, .card li { color: var(--textDim); line-height: 1.75; }
+    .card ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 10px; }
+
+    .discipline-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+    }
+    .discipline {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.025);
+    }
+    .discipline strong { display: block; margin-bottom: 8px; }
+    .discipline span { color: var(--textDim); line-height: 1.65; }
+
+    .support-box { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    .support-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .support-links a {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 50px; padding: 0 18px; border-radius: 14px; font-weight: 700;
+      color: var(--text); background: var(--neonDim); border: 1px solid var(--neonBorder);
+    }
+    .support-note {
+      border-radius: 18px; padding: 20px;
+      background: linear-gradient(180deg, rgba(123,47,190,0.14), rgba(0,255,65,0.06));
+      border: 1px solid rgba(180,127,255,0.22);
+    }
+    .faq { display: grid; gap: 14px; margin-top: 18px; }
+    .faq details {
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.025);
+    }
+    .faq summary { cursor: pointer; font-weight: 700; }
+
+    .footer { padding: 34px 0 42px; }
+    .footer-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; flex-wrap: wrap;
+      color: var(--textDim); font-size: 0.93rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 22px;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .support-box, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark"></span>
+        <span>
+          <strong>Flashcards TI Concursos</strong>
+          <span>Site oficial de apoio, tutorial e suporte</span>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="#recursos">Recursos</a>
+        <a href="#tutorial">Como usar</a>
+        <a href="#materias">Matérias</a>
+        <a href="#suporte">Suporte</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="panel hero-copy">
+          <div class="eyebrow">Preparação para concursos de TI</div>
+          <h1>Revise com mais ritmo. <span class="accent">Estude com mais critério.</span></h1>
+          <p class="lead">O Flashcards TI Concursos foi pensado para quem precisa revisar conteúdos de tecnologia com velocidade, repetir os temas que mais caem e treinar por matéria ou banca sem transformar o estudo em algo confuso.</p>
+          <div class="cta-row">
+            <a class="button" href="https://play.google.com/store/apps/details?id=com.dev.flashcardsti" target="_blank" rel="noopener noreferrer">Abrir na Play Store</a>
+            <a class="ghost-button" href="#tutorial">Ver tutorial rápido</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><strong>Flashcards</strong><span>Revisão objetiva para consolidar conceitos e memorizar pontos-chave.</span></div>
+            <div class="stat"><strong>Simulados</strong><span>Treinos para medir desempenho e revisar com foco no que precisa melhorar.</span></div>
+            <div class="stat"><strong>Estudo customizado</strong><span>Cards próprios, filtros e revisão por trilhas mais alinhadas ao seu edital.</span></div>
+          </div>
+        </div>
+
+        <aside class="panel hero-visual">
+          <div class="device">
+            <div class="app-card">
+              <img src="store-icon.png" alt="Ícone do Flashcards TI Concursos">
+              <h2>Flashcards TI Concursos</h2>
+              <p>Interface escura, contraste alto e fluxo direto para revisar tecnologia da informação de forma repetível e prática.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="recursos">
+      <div class="container">
+        <div class="section-header">
+          <h2>Recursos pensados para revisão rápida</h2>
+          <p>O site explica com clareza o que o aplicativo faz e como usar melhor cada parte da experiência, mantendo a identidade visual do app.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card"><h3>Flashcards para revisão recorrente</h3><p>Use os cards para revisar conceitos de TI em ciclos curtos.</p></article>
+          <article class="card"><h3>Filtros por matéria e banca</h3><p>Organize a revisão por conjuntos mais próximos da prova que você vai enfrentar.</p></article>
+          <article class="card"><h3>Modo simulado para medir consistência</h3><p>Teste retenção e identifique pontos de fragilidade para revisar com foco.</p></article>
+          <article class="card"><h3>Cards personalizados</h3><p>Monte seus próprios decks com erros frequentes e observações relevantes.</p></article>
+          <article class="card"><h3>Visual de alto contraste</h3><p>Leitura clara em ambiente escuro, com destaque em verde neon para ações importantes.</p></article>
+          <article class="card"><h3>Versão premium</h3><p>Estude com menos interrupções e recursos adicionais para revisão contínua.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tutorial">
+      <div class="container">
+        <div class="section-header">
+          <h2>Tutorial rápido de uso</h2>
+          <p>Se você acabou de instalar o app, este é o caminho mais eficiente para começar.</p>
+        </div>
+        <div class="grid-4">
+          <article class="card"><h3>1. Escolha um recorte</h3><p>Comece por uma matéria central do edital para reduzir ruído.</p></article>
+          <article class="card"><h3>2. Revise com flashcards</h3><p>Faça sessões curtas e frequentes para manter consistência.</p></article>
+          <article class="card"><h3>3. Crie cards próprios</h3><p>Transforme erros repetidos em material de revisão personalizada.</p></article>
+          <article class="card"><h3>4. Feche com simulado</h3><p>Valide retenção e ajuste a próxima revisão com base no desempenho.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="materias">
+      <div class="container">
+        <div class="section-header">
+          <h2>Áreas de estudo</h2>
+          <p>Trilha central de tecnologia da informação comum em concursos públicos.</p>
+        </div>
+        <div class="discipline-list">
+          <article class="discipline"><strong>Algoritmos</strong><span>Lógica, estruturas e resolução de problemas.</span></article>
+          <article class="discipline"><strong>Banco de Dados</strong><span>Conceitos, modelagem e comandos recorrentes.</span></article>
+          <article class="discipline"><strong>Redes</strong><span>Protocolos, camadas e endereçamento.</span></article>
+          <article class="discipline"><strong>Segurança</strong><span>Princípios, controles e proteção da informação.</span></article>
+          <article class="discipline"><strong>Engenharia de Software</strong><span>Processos, requisitos, qualidade e manutenção.</span></article>
+          <article class="discipline"><strong>Linguagens</strong><span>Conceitos de programação e paradigmas.</span></article>
+          <article class="discipline"><strong>Sistemas Operacionais</strong><span>Memória, processos, arquivos e escalonamento.</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="suporte">
+      <div class="container">
+        <div class="section-header">
+          <h2>Suporte, FAQ e links públicos</h2>
+          <p>Esta área concentra informações úteis para usuários e para a presença do aplicativo na loja.</p>
+        </div>
+
+        <div class="support-box">
+          <article class="card">
+            <h3>Fale com o suporte</h3>
+            <p>Para dúvidas gerais, suporte relacionado ao app ou contato institucional, utilize o e-mail oficial informado abaixo.</p>
+            <div class="support-links">
+              <a href="mailto:flashticoncursos@gmail.com">flashticoncursos@gmail.com</a>
+              <a href="privacy.html">Política e privacidade</a>
+            </div>
+          </article>
+
+          <aside class="support-note">
+            <strong>Observação importante</strong>
+            <p>Este domínio publica as informações institucionais do aplicativo e cumpre os requisitos técnicos da publicação na loja sem expor detalhes desnecessários para usuários finais.</p>
+            <ul>
+              <li>Domínio público ativo.</li>
+              <li>Página inicial do aplicativo publicada.</li>
+              <li>Canal de suporte oficial sempre disponível.</li>
+            </ul>
+          </aside>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>Como começar a estudar no app sem se perder?</summary>
+            <p>Comece escolhendo uma matéria principal, revise os flashcards dessa trilha e depois avance para simulados curtos.</p>
+          </details>
+          <details>
+            <summary>Quando vale a pena criar cards personalizados?</summary>
+            <p>Quando você identificar erros repetidos, detalhes de teoria que escapam e observações importantes de questões e materiais de apoio.</p>
+          </details>
+          <details>
+            <summary>O app serve apenas para memorizar?</summary>
+            <p>Não. O uso ideal combina revisão, reforço de pontos fracos e simulados para transformar memória em desempenho de prova.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-wrap">
+      <span>Flashcards TI Concursos — site oficial de apoio, tutorial e suporte.</span>
+      <div class="footer-links">
+        <a href="https://play.google.com/store/apps/details?id=com.dev.flashcardsti" target="_blank" rel="noopener noreferrer">Google Play</a>
+        <a href="privacy.html">Privacidade</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
