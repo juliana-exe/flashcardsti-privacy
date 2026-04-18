@@ -37,3 +37,6 @@ service-account-*.json
 # Temporários locais de análise de pacotes
 apps/flashcards-ti/tmp_pkg/
 apps/flashcards-ti/*.tgz
+
+# Site temporário local
+temp-juliana-site/
