@@ -95,18 +95,27 @@ const DIFF_COLOR = { 'Fácil': C.neon, 'Médio': C.gold, 'Difícil': C.red };
 let SafeInterstitialAd = null;
 let SafeAdEventType = null;
 let SafeTestIds = null;
+let SafeAppOpenAd = null;
+let SafeRewardedAd = null;
 try {
   const mod = require('react-native-google-mobile-ads');
   SafeInterstitialAd = mod?.InterstitialAd ?? null;
   SafeAdEventType = mod?.AdEventType ?? null;
   SafeTestIds = mod?.TestIds ?? null;
+  SafeAppOpenAd = mod?.AppOpenAd ?? null;
+  SafeRewardedAd = mod?.RewardedAd ?? null;
 } catch (_) {
   SafeInterstitialAd = null;
   SafeAdEventType = null;
   SafeTestIds = null;
+  SafeAppOpenAd = null;
+  SafeRewardedAd = null;
 }
 
-const INTERSTITIAL_MIN_INTERVAL_MS = 10 * 60 * 1000;
+const INTERSTITIAL_MIN_INTERVAL_MS = 4 * 60 * 1000;
+const INTERSTITIAL_CARD_INTERVAL = 15;
+const APP_OPEN_MIN_INTERVAL_MS = 5 * 60 * 1000;
+const REWARDED_UNLOCK_DURATION_MS = 60 * 60 * 1000; // 1 hora
 
 // CARDS, BANCAS e MATERIAS são importados de ./data.js
 
@@ -466,7 +475,7 @@ const TOUR_STEPS = [
   {
     title: 'Outras funcionalidades premium',
     body: 'No topo você tem: Simulados (prova real em tempo), Cards Personalizados (adicione seus próprios cards), e Shuffle para embaralhar. Reabra este tour a qualquer hora com long press no título "FLASHCARDS TI".',
-    tip: 'Alguns recursos são premium — estude gratuitamente com os cards fornecidos ou considere o plano mensal para + funcionalidades!',
+    tip: 'Alguns recursos são premium — estude gratuitamente com os cards fornecidos ou adquira o premium para acesso permanente!',
   },
 ];
 
@@ -559,6 +568,7 @@ function ActionBar({ buttonsAnim, buttonsVisible, onToggle, onRevisar, onJaSei, 
 const STORAGE_KEY         = `${APP_STORAGE_PREFIX}:progress`;
 const STORAGE_FILTERS_KEY = `${APP_STORAGE_PREFIX}:filters`;
 const STORAGE_TOUR_KEY    = `${APP_STORAGE_PREFIX}:tour_seen_v1`;
+const STORAGE_SIMULADO_UNLOCK_KEY = `${APP_STORAGE_PREFIX}:simulado_unlocked_until`;
 
 // ── Utilitário: Fisher-Yates shuffle ─────────────────────────────────────────
 function shuffleArray(arr) {
@@ -589,19 +599,57 @@ function App() {
 
   // ── Premium / IAP ─────────────────────────────────────────────────────────
   const premium = usePremium();
-  const { interstitialAdId, consentResolved, canRequestAds, requestNonPersonalizedAdsOnly } = useAdMob();
+  const { interstitialAdId, appOpenAdId, rewardedAdId, consentResolved, canRequestAds, requestNonPersonalizedAdsOnly } = useAdMob();
   const shouldShowAds = consentResolved && canRequestAds && !premium.loading && !premium.hasAnyPremium;
   const interstitialRef = useRef(null);
   const interstitialReadyRef = useRef(false);
   const lastInterstitialAtRef = useRef(0);
   const interstitialShownForCompletionRef = useRef(false);
+  const cardsSinceLastAdRef = useRef(0);
+  const appOpenRef = useRef(null);
+  const appOpenReadyRef = useRef(false);
+  const lastAppOpenAtRef = useRef(0);
+  const rewardedRef = useRef(null);
+  const rewardedReadyRef = useRef(false);
+  const [simuladoUnlockedUntil, setSimuladoUnlockedUntil] = useState(0);
+  const rewardedEarnedRef = useRef(false);
   const [showStore,       setShowStore]       = useState(false);
   const [showCustomCards, setShowCustomCards] = useState(false);
   const [showSimulado,    setShowSimulado]    = useState(false);
 
+  // Verifica se o Simulado foi desbloqueado temporariamente via rewarded ad
+  const isSimuladoTempUnlocked = simuladoUnlockedUntil > Date.now();
+
   function openPremiumFeature(hasFeature, setter) {
     if (hasFeature) { setter(true); }
     else { setShowStore(true); }
+  }
+
+  // Abre Simulado: premium direto, ou rewarded unlock temporário, ou oferece ad/loja
+  function openSimulado() {
+    if (premium.hasSimulado || isSimuladoTempUnlocked) {
+      setShowSimulado(true);
+      return;
+    }
+    // Oferece assistir ad para desbloquear por 1h
+    if (rewardedReadyRef.current && rewardedRef.current) {
+      Alert.alert(
+        'Modo Simulado',
+        'Assista um anúncio para desbloquear o Simulado por 1 hora, ou adquira o Premium para acesso permanente.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Premium', onPress: () => setShowStore(true) },
+          {
+            text: 'Assistir anúncio',
+            onPress: () => {
+              try { rewardedRef.current.show(); } catch { Alert.alert('Anúncio indisponível', 'Não foi possível carregar o anúncio. Tente novamente mais tarde.'); }
+            },
+          },
+        ],
+      );
+    } else {
+      setShowStore(true);
+    }
   }
 
   const closeTour = useCallback((saveSeen = true) => {
@@ -656,8 +704,9 @@ function App() {
       AsyncStorage.getItem(STORAGE_KEY),
       AsyncStorage.getItem(STORAGE_FILTERS_KEY),
       AsyncStorage.getItem(STORAGE_TOUR_KEY),
+      AsyncStorage.getItem(STORAGE_SIMULADO_UNLOCK_KEY),
     ])
-      .then(([rawProgress, rawFilters, rawTourSeen]) => {
+      .then(([rawProgress, rawFilters, rawTourSeen, rawSimuladoUnlock]) => {
         if (rawProgress) {
           try {
             const parsed = JSON.parse(rawProgress);
@@ -676,6 +725,10 @@ function App() {
         }
         if (rawTourSeen !== '1') {
           setShowTour(true);
+        }
+        if (rawSimuladoUnlock) {
+          const ts = Number(rawSimuladoUnlock);
+          if (ts > Date.now()) setSimuladoUnlockedUntil(ts);
         }
       })
       .catch(() => {})
@@ -758,26 +811,44 @@ function App() {
   const nextCard    = remaining[1];
 
   // ── Handlers ─────────────────────────────────────────────────────────────
+  // Tenta exibir interstitial a cada N cards estudados (com cooldown).
+  const tryShowInterstitialByCards = useCallback(() => {
+    if (!shouldShowAds) return;
+    cardsSinceLastAdRef.current += 1;
+    if (cardsSinceLastAdRef.current < INTERSTITIAL_CARD_INTERVAL) return;
+    const now = Date.now();
+    if (now - lastInterstitialAtRef.current < INTERSTITIAL_MIN_INTERVAL_MS) return;
+    const ad = interstitialRef.current;
+    if (!ad || !interstitialReadyRef.current) return;
+    try {
+      ad.show();
+      cardsSinceLastAdRef.current = 0;
+      lastInterstitialAtRef.current = now;
+    } catch {
+      // Falha silenciosa
+    }
+  }, [shouldShowAds]);
+
   const handleSwipeRight = useCallback((id) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setProgress((prev) => ({ ...prev, [id]: 'know' }));
     setStreak((s) => s + 1);
     if (reviewOnly) {
-      // Remove da fila — sessão avança, card não volta mais nesta sessão
       setReviewQueue((prev) => prev.slice(1));
     }
-  }, [reviewOnly]);
+    tryShowInterstitialByCards();
+  }, [reviewOnly, tryShowInterstitialByCards]);
 
   const handleSwipeLeft = useCallback((id) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setStreak(0);
     if (reviewOnly) {
-      // Rotaciona a fila: card atual vai pro final → reaparece após ver os demais
       setReviewQueue((prev) => prev.length > 1 ? [...prev.slice(1), prev[0]] : prev);
     } else {
       setProgress((prev) => ({ ...prev, [id]: 'review' }));
     }
-  }, [reviewOnly]);
+    tryShowInterstitialByCards();
+  }, [reviewOnly, tryShowInterstitialByCards]);
 
   const handleReset = useCallback(() => {
     setProgress((prev) => {
@@ -903,6 +974,7 @@ function App() {
     const unsubClosed = ad.addAdEventListener(SafeAdEventType.CLOSED, reload);
     const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, () => {
       interstitialReadyRef.current = false;
+      setTimeout(() => { try { ad.load(); } catch {} }, 30000);
     });
 
     ad.load();
@@ -939,6 +1011,119 @@ function App() {
       // Falha silenciosa: usuário segue sem bloqueio de fluxo.
     }
   }, [isFinished, shouldShowAds]);
+
+  // ── App Open Ad: exibe ao voltar ao foreground (1x por sessão) ────────────
+  useEffect(() => {
+    if (!shouldShowAds || !SafeAppOpenAd || !SafeAdEventType || !appOpenAdId) {
+      appOpenRef.current = null;
+      appOpenReadyRef.current = false;
+      return;
+    }
+
+    const unitId = __DEV__ && SafeTestIds?.APP_OPEN ? SafeTestIds.APP_OPEN : appOpenAdId;
+    const ad = SafeAppOpenAd.createForAdRequest(unitId, {
+      requestNonPersonalizedAdsOnly,
+    });
+    appOpenRef.current = ad;
+    appOpenReadyRef.current = false;
+
+    const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
+      appOpenReadyRef.current = true;
+    });
+
+    const unsubClosed = ad.addAdEventListener(SafeAdEventType.CLOSED, () => {
+      appOpenReadyRef.current = false;
+      // Recarrega para a próxima vez
+      ad.load();
+    });
+
+    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, () => {
+      appOpenReadyRef.current = false;
+      setTimeout(() => { try { ad.load(); } catch {} }, 30000);
+    });
+
+    ad.load();
+
+    // Mostra ao voltar do background (cooldown de 5 min entre exibições)
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (
+        nextState === 'active' &&
+        appOpenReadyRef.current &&
+        appOpenRef.current
+      ) {
+        const now = Date.now();
+        if (now - lastAppOpenAtRef.current < APP_OPEN_MIN_INTERVAL_MS) return;
+        try {
+          appOpenRef.current.show();
+          lastAppOpenAtRef.current = now;
+        } catch {
+          // Falha silenciosa
+        }
+      }
+    });
+
+    return () => {
+      unsubLoaded?.();
+      unsubClosed?.();
+      unsubError?.();
+      sub?.remove();
+      appOpenRef.current = null;
+      appOpenReadyRef.current = false;
+    };
+  }, [shouldShowAds, appOpenAdId, requestNonPersonalizedAdsOnly]);
+
+  // ── Rewarded Ad: pré-carrega para desbloquear Simulado por 1h ────────────
+  useEffect(() => {
+    if (!shouldShowAds || !SafeRewardedAd || !SafeAdEventType || !rewardedAdId) {
+      rewardedRef.current = null;
+      rewardedReadyRef.current = false;
+      return;
+    }
+
+    const unitId = __DEV__ && SafeTestIds?.REWARDED ? SafeTestIds.REWARDED : rewardedAdId;
+    const ad = SafeRewardedAd.createForAdRequest(unitId, {
+      requestNonPersonalizedAdsOnly,
+    });
+    rewardedRef.current = ad;
+    rewardedReadyRef.current = false;
+
+    const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
+      rewardedReadyRef.current = true;
+    });
+
+    const unsubEarned = ad.addAdEventListener(SafeAdEventType.EARNED_REWARD, () => {
+      // Marca que o reward foi ganho; Simulado será aberto no CLOSED
+      const until = Date.now() + REWARDED_UNLOCK_DURATION_MS;
+      setSimuladoUnlockedUntil(until);
+      AsyncStorage.setItem(STORAGE_SIMULADO_UNLOCK_KEY, String(until)).catch(() => {});
+      rewardedEarnedRef.current = true;
+    });
+
+    const unsubClosed = ad.addAdEventListener(SafeAdEventType.CLOSED, () => {
+      rewardedReadyRef.current = false;
+      if (rewardedEarnedRef.current) {
+        rewardedEarnedRef.current = false;
+        setShowSimulado(true);
+      }
+      ad.load();
+    });
+
+    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, () => {
+      rewardedReadyRef.current = false;
+      setTimeout(() => { try { ad.load(); } catch {} }, 30000);
+    });
+
+    ad.load();
+
+    return () => {
+      unsubLoaded?.();
+      unsubEarned?.();
+      unsubClosed?.();
+      unsubError?.();
+      rewardedRef.current = null;
+      rewardedReadyRef.current = false;
+    };
+  }, [shouldShowAds, rewardedAdId, requestNonPersonalizedAdsOnly]);
 
   // Limita altura do card ao espaço real disponível (evita overlap com barra de progresso)
   const effectiveCardH = deckAreaHeight != null && deckAreaHeight > 80
@@ -1008,11 +1193,11 @@ function App() {
             )}
             {/* Simulado */}
             <TouchableOpacity
-              style={[styles.headerIconBtn, premium.hasSimulado && styles.headerIconBtnGold]}
-              onPress={() => openPremiumFeature(premium.hasSimulado, setShowSimulado)}
+              style={[styles.headerIconBtn, (premium.hasSimulado || isSimuladoTempUnlocked) && styles.headerIconBtnGold]}
+              onPress={openSimulado}
               activeOpacity={0.7}
             >
-              <Timer color={premium.hasSimulado ? C.gold : C.textDim} size={18} />
+              <Timer color={(premium.hasSimulado || isSimuladoTempUnlocked) ? C.gold : C.textDim} size={18} />
             </TouchableOpacity>
             {/* Custom Cards */}
             <TouchableOpacity

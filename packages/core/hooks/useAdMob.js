@@ -18,8 +18,10 @@ const UMP_DEBUG = __DEV__;
 const ADMOB_APP_ID = 'ca-app-pub-9089334074832265~4644504975'; // App ID real
 const ADMOB_BANNER_ID = 'ca-app-pub-9089334074832265/3397806258'; // banner_home_nonpremium
 const ADMOB_INTERSTITIAL_ID = 'ca-app-pub-9089334074832265/7133884596'; // interstitial_deck_concluido_nonpremium
+const ADMOB_APP_OPEN_ID = 'ca-app-pub-9089334074832265/5032647086'; // app_open_abertura
+const ADMOB_REWARDED_ID = 'ca-app-pub-9089334074832265/2633502422'; // rewarded_simulado
 
-export { ADMOB_APP_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID };
+export { ADMOB_APP_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID, ADMOB_APP_OPEN_ID, ADMOB_REWARDED_ID };
 
 export function useAdMob() {
   const [adLoaded, setAdLoaded] = useState(false);
@@ -55,6 +57,10 @@ export function useAdMob() {
             const info = await SafeAdsConsent.getConsentInfo();
             if (typeof info?.canRequestAds === 'boolean') {
               canRequest = info.canRequestAds;
+            }
+            // Se consentimento foi obtido ou não é necessário, permite ads personalizados
+            if (info?.status === 3 || info?.status === 4) {
+              nonPersonalizedOnly = false;
             }
           }
         } catch (error) {
@@ -94,6 +100,8 @@ export function useAdMob() {
     requestNonPersonalizedAdsOnly,
     bannerAdId: ADMOB_BANNER_ID,
     interstitialAdId: ADMOB_INTERSTITIAL_ID,
+    appOpenAdId: ADMOB_APP_OPEN_ID,
+    rewardedAdId: ADMOB_REWARDED_ID,
     appId: ADMOB_APP_ID,
   };
 }

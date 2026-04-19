@@ -539,10 +539,19 @@ export default function Simulado({ onClose }) {
 
   const finishSimulado = useCallback((timeout = false) => {
     clearInterval(timerRef.current);
+    if (timeout) {
+      // Marca questões não respondidas como erradas
+      setResp(prev => {
+        const answered = new Set(prev.map(r => r.card.id));
+        const unanswered = questions.filter(q => !answered.has(q.id)).map(card => ({ card, acerto: false }));
+        return [...prev, ...unanswered];
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
     setScreen('result');
-    if (timeout) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    else         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  }, []);
+  }, [questions]);
 
   function handleResposta(acerto) {
     const card    = questions[currentIdx];

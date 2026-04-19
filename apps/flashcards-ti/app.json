@@ -2,7 +2,7 @@
   "expo": {
     "name": "FlashCards TI",
     "slug": "flashcards-ti",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
@@ -23,7 +23,7 @@
         "backgroundColor": "#0D0D0D"
       },
       "package": "com.dev.flashcardsti",
-      "versionCode": 16,
+      "versionCode": 17,
       "permissions": [
         "com.google.android.gms.permission.AD_ID"
       ],

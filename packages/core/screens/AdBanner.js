@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { ADMOB_BANNER_ID } from '../hooks/useAdMob';
 
@@ -30,10 +30,6 @@ try {
 export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
   const [bannerError, setBannerError] = useState(false);
   const adUnitId = __DEV__ && SafeTestIds?.BANNER ? SafeTestIds.BANNER : ADMOB_BANNER_ID;
-
-  useEffect(() => {
-    setBannerError(false);
-  }, []);
 
   if (bannerError) {
     return null; // Se não conseguir carregar o banner, não mostra nada
