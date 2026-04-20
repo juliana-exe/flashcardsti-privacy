@@ -94,6 +94,7 @@ const DIFF_COLOR = { 'Fácil': C.neon, 'Médio': C.gold, 'Difícil': C.red };
 
 let SafeInterstitialAd = null;
 let SafeAdEventType = null;
+let SafeRewardedAdEventType = null;
 let SafeTestIds = null;
 let SafeAppOpenAd = null;
 let SafeRewardedAd = null;
@@ -101,12 +102,14 @@ try {
   const mod = require('react-native-google-mobile-ads');
   SafeInterstitialAd = mod?.InterstitialAd ?? null;
   SafeAdEventType = mod?.AdEventType ?? null;
+  SafeRewardedAdEventType = mod?.RewardedAdEventType ?? null;
   SafeTestIds = mod?.TestIds ?? null;
   SafeAppOpenAd = mod?.AppOpenAd ?? null;
   SafeRewardedAd = mod?.RewardedAd ?? null;
 } catch (_) {
   SafeInterstitialAd = null;
   SafeAdEventType = null;
+  SafeRewardedAdEventType = null;
   SafeTestIds = null;
   SafeAppOpenAd = null;
   SafeRewardedAd = null;
@@ -1074,7 +1077,7 @@ function App() {
 
   // ── Rewarded Ad: pré-carrega para desbloquear Simulado por 1h ────────────
   useEffect(() => {
-    if (!shouldShowAds || !SafeRewardedAd || !SafeAdEventType || !rewardedAdId) {
+    if (!shouldShowAds || !SafeRewardedAd || !SafeRewardedAdEventType || !SafeAdEventType || !rewardedAdId) {
       rewardedRef.current = null;
       rewardedReadyRef.current = false;
       return;
@@ -1087,11 +1090,11 @@ function App() {
     rewardedRef.current = ad;
     rewardedReadyRef.current = false;
 
-    const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
+    const unsubLoaded = ad.addAdEventListener(SafeRewardedAdEventType.LOADED, () => {
       rewardedReadyRef.current = true;
     });
 
-    const unsubEarned = ad.addAdEventListener(SafeAdEventType.EARNED_REWARD, () => {
+    const unsubEarned = ad.addAdEventListener(SafeRewardedAdEventType.EARNED_REWARD, () => {
       // Marca que o reward foi ganho; Simulado será aberto no CLOSED
       const until = Date.now() + REWARDED_UNLOCK_DURATION_MS;
       setSimuladoUnlockedUntil(until);

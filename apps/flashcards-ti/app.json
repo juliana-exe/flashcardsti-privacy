@@ -23,7 +23,7 @@
         "backgroundColor": "#0D0D0D"
       },
       "package": "com.dev.flashcardsti",
-      "versionCode": 17,
+      "versionCode": 18,
       "permissions": [
         "com.google.android.gms.permission.AD_ID"
       ],
@@ -39,13 +39,13 @@
     },
     "plugins": [
       [
-        "react-native-iap",
+        "react-native-iap/plugin",
         {
           "paymentProvider": "Play Store"
         }
       ],
       [
-        "react-native-google-mobile-ads",
+        "react-native-google-mobile-ads/app.plugin",
         {
           "androidAppId": "ca-app-pub-9089334074832265~4644504975",
           "iosAppId": "ca-app-pub-9089334074832265~4644504975",
