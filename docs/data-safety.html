@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Segurança dos Dados — FlashCards TI</title>
+  <title>Seguranca dos Dados - FlashCards TI</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -18,15 +18,21 @@
     p, li { margin-bottom: 0.8rem; font-size: 1rem; }
     ul { padding-left: 1.5rem; }
     a { color: #00FF41; }
-    .badge { display: inline-block; background: #1A1A2E; border: 1px solid #00FF41;
-      border-radius: 6px; padding: 4px 12px; font-size: 0.85rem; color: #00FF41; margin-bottom: 1.5rem; }
+    .badge {
+      display: inline-block; background: #1A1A2E; border: 1px solid #00FF41;
+      border-radius: 6px; padding: 4px 12px; font-size: 0.85rem; color: #00FF41; margin-bottom: 1.5rem;
+    }
     .updated { color: #888; font-size: 0.85rem; margin-bottom: 2rem; }
-    .card { background: #1A1A2E; border: 1px solid #333; border-radius: 8px;
-      padding: 1.2rem; margin-bottom: 1rem; }
+    .card {
+      background: #1A1A2E; border: 1px solid #333; border-radius: 8px;
+      padding: 1.2rem; margin-bottom: 1rem;
+    }
     .card .label { color: #B47FFF; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
     .card .value { color: #00FF41; font-weight: 700; font-size: 1.1rem; }
-    .highlight { background: #0a2a0a; border-left: 3px solid #00FF41; padding: 1rem 1.2rem;
-      margin: 1.5rem 0; border-radius: 0 6px 6px 0; }
+    .highlight {
+      background: #0a2a0a; border-left: 3px solid #00FF41; padding: 1rem 1.2rem;
+      margin: 1.5rem 0; border-radius: 0 6px 6px 0;
+    }
     footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #222; color: #666; font-size: 0.8rem; }
     nav { margin-bottom: 2rem; }
     nav a { margin-right: 1.5rem; text-decoration: none; font-weight: 600; }
@@ -36,26 +42,28 @@
     th { color: #B47FFF; font-size: 0.9rem; }
     td { color: #E0E0E0; }
     .no { color: #00FF41; font-weight: 700; }
+    .yes { color: #FF9F43; font-weight: 700; }
+    .third { color: #FFD166; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="container">
     <nav>
-      <a href="index.html">Política de Privacidade</a>
-      <a href="data-safety.html">Segurança dos Dados</a>
+      <a href="index.html">Politica de Privacidade</a>
+      <a href="data-safety.html">Seguranca dos Dados</a>
     </nav>
 
-    <h1>Segurança dos Dados</h1>
-    <span class="badge">FlashCards TI — Concursos Públicos</span>
-    <p class="updated">Última atualização: 18 de março de 2026</p>
+    <h1>Seguranca dos Dados</h1>
+    <span class="badge">FlashCards TI - Concursos Publicos</span>
+    <p class="updated">Ultima atualizacao: 30 de abril de 2026</p>
 
     <div class="highlight">
-      <strong>Resumo:</strong> O FlashCards TI é um aplicativo 100% offline que
-      <strong>não coleta, não compartilha e não transmite nenhum dado do usuário</strong>.
-      Todo o progresso de estudo é armazenado exclusivamente no seu dispositivo.
+      <strong>Resumo:</strong> O FlashCards TI funciona principalmente offline para estudo,
+      mas usa servicos de terceiros para anuncios, compras e funcionalidades da plataforma.
+      O progresso de estudo continua sendo salvo localmente no dispositivo.
     </div>
 
-    <h2>Visão Geral da Coleta de Dados</h2>
+    <h2>Visao geral</h2>
 
     <table>
       <thead>
@@ -66,79 +74,66 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Localização</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Informações pessoais (nome, e-mail, etc.)</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Informações financeiras</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Saúde e fitness</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Mensagens</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Fotos e vídeos</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Áudio</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Arquivos e documentos</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Calendário</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Contatos</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Atividade do app</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Navegação na Web</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Informações e desempenho do app</td><td class="no">Não</td><td class="no">Não</td></tr>
-        <tr><td>Identificadores do dispositivo</td><td class="no">Não</td><td class="no">Não</td></tr>
+        <tr><td>Localizacao</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Informacoes pessoais (nome, e-mail, etc.)</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Informacoes financeiras (pagamento)</td><td class="third">Processado por terceiros</td><td class="third">Processado por terceiros</td></tr>
+        <tr><td>Saude e fitness</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Mensagens</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Fotos e videos</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Audio</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Arquivos e documentos</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Calendario</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Contatos</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Atividade do app (anuncios)</td><td class="third">Limitado por terceiros</td><td class="third">Limitado por terceiros</td></tr>
+        <tr><td>Navegacao na Web</td><td class="no">Nao</td><td class="no">Nao</td></tr>
+        <tr><td>Desempenho do app</td><td class="third">Limitado por terceiros</td><td class="third">Limitado por terceiros</td></tr>
+        <tr><td>Identificadores do dispositivo (ex.: AD_ID)</td><td class="yes">Sim</td><td class="third">Com parceiros de ads</td></tr>
       </tbody>
     </table>
 
-    <h2>Detalhes sobre Dados Armazenados Localmente</h2>
+    <h2>Dados armazenados localmente</h2>
 
     <div class="card">
-      <div class="label">Progresso de estudo</div>
+      <div class="label">Progresso e configuracoes</div>
       <p>
-        O aplicativo armazena localmente no seu dispositivo quais flashcards você
-        marcou como "Sei" ou "Revisar". Esse dado:
+        O app salva no proprio dispositivo dados como progresso, filtros, revisao,
+        estatisticas e configuracoes. Esses dados podem ser removidos por reset interno
+        ou pela desinstalacao do aplicativo.
       </p>
-      <ul>
-        <li><strong>Nunca sai do dispositivo</strong> — não é transmitido pela Internet.</li>
-        <li><strong>Não é acessível por nós</strong> — não temos acesso aos seus dados.</li>
-        <li><strong>É apagado ao desinstalar</strong> o aplicativo.</li>
-        <li><strong>Pode ser deletado manualmente</strong> via botão de reset dentro do app.</li>
-      </ul>
     </div>
 
-    <h2>Práticas de Segurança</h2>
+    <h2>Servicos de terceiros utilizados</h2>
+    <ul>
+      <li><strong>Google Mobile Ads (AdMob):</strong> exibicao e medicao de anuncios.</li>
+      <li><strong>Google Play Billing:</strong> compra/restauracao de recursos premium.</li>
+      <li><strong>Google Play Services:</strong> recursos da plataforma Android.</li>
+    </ul>
 
-    <h3>Criptografia dos dados em trânsito</h3>
-    <p>Não aplicável — o app <strong>não transmite nenhum dado</strong> pela rede.</p>
+    <h2>Permissoes do aplicativo (Android)</h2>
+    <ul>
+      <li><strong>com.google.android.gms.permission.AD_ID</strong> - identificacao para anuncios.</li>
+      <li><strong>android.permission.POST_NOTIFICATIONS</strong> - lembretes de estudo.</li>
+      <li><strong>android.permission.RECEIVE_BOOT_COMPLETED</strong> - reagendar lembretes apos reinicio.</li>
+      <li><strong>android.permission.VIBRATE</strong> - feedback de notificacao.</li>
+    </ul>
 
-    <h3>Exclusão de dados</h3>
+    <h2>Praticas de seguranca</h2>
+
+    <h3>Criptografia em transito</h3>
     <p>
-      Você pode deletar todo o seu progresso usando o botão "Resetar" dentro do aplicativo,
-      ou simplesmente desinstalando o app. Não há dados armazenados em servidores externos
-      para excluir.
+      Comunicacoes de terceiros (como anuncios e compras) seguem os mecanismos de seguranca
+      dos provedores. O app nao envia para servidor proprio dados pessoais de estudo.
     </p>
 
-    <h3>Permissões do aplicativo</h3>
+    <h3>Exclusao de dados</h3>
     <p>
-      O FlashCards TI <strong>não solicita nenhuma permissão especial</strong> do dispositivo.
-      Não requer acesso a câmera, microfone, contatos, localização, armazenamento externo
-      ou qualquer outra permissão sensível.
+      Dados locais podem ser excluidos no proprio app (reset) ou ao desinstalar.
+      Dados eventualmente processados por terceiros seguem as politicas do respectivo servico.
     </p>
-
-    <h2>Respostas para o Formulário da Play Store</h2>
-    <p>Informações para preencher a seção "Segurança dos dados" no Google Play Console:</p>
-
-    <div class="card">
-      <div class="label">O app coleta ou compartilha algum dos tipos de dados de usuário obrigatórios?</div>
-      <div class="value">Não</div>
-    </div>
-
-    <div class="card">
-      <div class="label">Todos os dados de usuário coletados pelo app são criptografados em trânsito?</div>
-      <div class="value">Não aplicável (nenhum dado é transmitido)</div>
-    </div>
-
-    <div class="card">
-      <div class="label">Você oferece uma maneira de os usuários solicitarem a exclusão dos dados?</div>
-      <div class="value">Sim — botão de reset no app e desinstalação remove todos os dados</div>
-    </div>
 
     <h2>Contato</h2>
     <p>
-      Em caso de dúvidas sobre a segurança dos dados, entre em contato:
+      Em caso de duvidas sobre seguranca e privacidade, entre em contato:
       <a href="mailto:flashcardsti.app@gmail.com">flashcardsti.app@gmail.com</a>
     </p>
 

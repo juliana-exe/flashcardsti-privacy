@@ -2,16 +2,17 @@
   "name": "flashcards-monorepo",
   "version": "1.0.0",
   "private": true,
+  "main": "apps/flashcards-ti/main.js",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "ti":          "cd apps/flashcards-ti          && expo start",
-    "direito":     "cd apps/flashcards-direito     && expo start",
-    "medicina":    "cd apps/flashcards-medicina    && expo start",
-    "enfermagem":  "cd apps/flashcards-enfermagem  && expo start",
-    "portugues":   "cd apps/flashcards-portugues   && expo start"
+    "ti": "cd apps/flashcards-ti          && expo start",
+    "direito": "cd apps/flashcards-direito     && expo start",
+    "medicina": "cd apps/flashcards-medicina    && expo start",
+    "enfermagem": "cd apps/flashcards-enfermagem  && expo start",
+    "portugues": "cd apps/flashcards-portugues   && expo start"
   },
   "legacy": {
     "note": "Os campos abaixo eram do app TI original e foram preservados para referência",
@@ -23,29 +24,34 @@
       "ios": "expo start --ios",
       "web": "expo start --web"
     },
+    "dependencies": {
+      "@react-native-async-storage/async-storage": "2.2.0",
+      "expo": "~55.0.0",
+      "expo-document-picker": "~55.0.11",
+      "expo-file-system": "~55.0.14",
+      "expo-haptics": "~55.0.9",
+      "expo-navigation-bar": "~55.0.9",
+      "expo-status-bar": "~55.0.4",
+      "lucide-react-native": "^0.503.0",
+      "react": "19.2.0",
+      "react-native": "0.83.2",
+      "react-native-gesture-handler": "~2.30.0",
+      "react-native-iap": "^14.7.20",
+      "react-native-nitro-modules": "^0.35.3",
+      "react-native-reanimated": "4.2.1",
+      "react-native-safe-area-context": "~5.6.2",
+      "react-native-screens": "~4.23.0",
+      "react-native-svg": "15.15.3",
+      "react-native-worklets": "0.7.2"
+    },
+    "devDependencies": {
+      "@babel/core": "^7.25.2"
+    },
+    "private": true
+  },
   "dependencies": {
-    "@react-native-async-storage/async-storage": "2.2.0",
-    "expo": "~55.0.0",
-    "expo-document-picker": "~55.0.11",
-    "expo-file-system": "~55.0.14",
-    "expo-haptics": "~55.0.9",
-    "expo-navigation-bar": "~55.0.9",
-    "expo-status-bar": "~55.0.4",
-    "lucide-react-native": "^0.503.0",
+    "expo": "~55.0.15",
     "react": "19.2.0",
-    "react-native": "0.83.2",
-    "react-native-gesture-handler": "~2.30.0",
-    "react-native-iap": "^14.7.20",
-    "react-native-nitro-modules": "^0.35.3",
-    "react-native-reanimated": "4.2.1",
-    "react-native-safe-area-context": "~5.6.2",
-    "react-native-screens": "~4.23.0",
-    "react-native-svg": "15.15.3",
-    "react-native-worklets": "0.7.2"
-  },
-  "devDependencies": {
-    "@babel/core": "^7.25.2"
-  },
-  "private": true
+    "react-native": "0.83.4"
   }
 }
