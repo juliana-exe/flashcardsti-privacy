@@ -8,11 +8,21 @@ import {
   ScrollView, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { X, PenLine, Timer, CheckCircle, Lock } from 'lucide-react-native';
-import { SKU_CUSTOM_CARDS, SKU_SIMULADO } from '../hooks/usePremium';
+import { X, PenLine, Timer, CheckCircle, Lock, BanIcon } from 'lucide-react-native';
+import { SKU_CUSTOM_CARDS, SKU_SIMULADO, SKU_NO_ADS } from '../hooks/usePremium';
 import C from '@flashcards/theme';
 
 const PRODUCTS = [
+  {
+    sku:      SKU_NO_ADS,
+    icon:     BanIcon,
+    color:    C.purpleLight,
+    dimColor: C.purpleDim,
+    border:   C.purpleBorder,
+    title:    'Sem Anúncios',
+    desc:     'Remova todos os anúncios do app permanentemente. Banner, intersticiais e App Open — nenhum vai aparecer mais.',
+    bullets:  ['Sem banner na tela principal', 'Sem intersticiais entre os cards', 'Sem anúncio ao abrir o app', 'Pagamento único · para sempre'],
+  },
   {
     sku:      SKU_CUSTOM_CARDS,
     icon:     PenLine,

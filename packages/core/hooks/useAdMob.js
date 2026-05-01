@@ -39,10 +39,12 @@ export function useAdMob() {
 
       if (SafeAdsConsent) {
         try {
-          // Em modo debug, simula localização EEA para testar o formulário de consentimento
+          // Em modo debug, simula localização NOT_EEA (2) para não exigir consentimento
+          // e permitir que anúncios de teste fluam normalmente.
+          // Use debugGeography: 1 (EEA) apenas se quiser testar o fluxo de consentimento.
           if (UMP_DEBUG && typeof SafeAdsConsent.requestInfoUpdate === 'function') {
             await SafeAdsConsent.requestInfoUpdate({
-              debugGeography: 1, // 1 = EEA (Europa), 2 = NOT_EEA
+              debugGeography: 2, // 2 = NOT_EEA → sem exigência de consentimento em dev
               testDeviceIdentifiers: ['EMULATOR'],
             });
           } else if (typeof SafeAdsConsent.requestInfoUpdate === 'function') {
@@ -55,28 +57,47 @@ export function useAdMob() {
 
           if (typeof SafeAdsConsent.getConsentInfo === 'function') {
             const info = await SafeAdsConsent.getConsentInfo();
+            console.log('[AdMob] ConsentInfo:', JSON.stringify({
+              status: info?.status,
+              canRequestAds: info?.canRequestAds,
+            }));
             if (typeof info?.canRequestAds === 'boolean') {
               canRequest = info.canRequestAds;
             }
-            // Se consentimento foi obtido ou não é necessário, permite ads personalizados
-            if (info?.status === 3 || info?.status === 4) {
+            // status 2 = NOT_REQUIRED, 3 = OBTAINED → permite ads personalizados
+            if (info?.status === 2 || info?.status === 3 || info?.status === 4) {
               nonPersonalizedOnly = false;
             }
           }
         } catch (error) {
-          // Em caso de erro na coleta de consentimento, bloqueia ads até próxima inicialização.
-          canRequest = false;
-          console.warn('[AdMob] Erro ao processar consentimento:', error);
+          // Se o fluxo UMP falhar (ex: sem rede), permite anúncios não personalizados
+          // como fallback seguro. Bloquear seria pior do que servir sem consentimento.
+          canRequest = true;
+          nonPersonalizedOnly = true;
+          console.warn('[AdMob] Erro ao processar consentimento (fallback não-personalizado):', error);
         }
       }
 
       if (canRequest && SafeMobileAds) {
         try {
+          if (__DEV__) {
+            await SafeMobileAds().setRequestConfiguration({
+              testDeviceIdentifiers: [
+                'EMULATOR',
+                // Para celular físico em dev: conecte via USB, rode o app e procure no Logcat:
+                // "Use RequestConfiguration.Builder().setTestDeviceIds(Arrays.asList("XXXX"))"
+                // cole o hash XXXX aqui.
+              ],
+            });
+          }
           await SafeMobileAds().initialize();
+          console.log('[AdMob] SDK inicializado. canRequestAds:', canRequest, '| nonPersonalized:', nonPersonalizedOnly);
         } catch (error) {
-          canRequest = false;
+          // Falha na inicialização: mantém canRequest como estava (não bloqueia)
           console.warn('[AdMob] Erro ao inicializar:', error);
         }
+      } else {
+        console.log('[AdMob] Ads bloqueados. canRequestAds:', canRequest, '| SafeMobileAds:', !!SafeMobileAds);
       }
 
       if (!isMounted) return;

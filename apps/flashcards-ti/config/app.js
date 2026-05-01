@@ -8,6 +8,7 @@
 
 export const SKU_CUSTOM_CARDS  = 'premium_custom_cards';
 export const SKU_SIMULADO      = 'premium_simulado';
+export const SKU_NO_ADS        = 'premium_no_ads';
 
 // Prefixo usado em todas as chaves do AsyncStorage deste app.
 // Cada app deve ter um prefixo único para os dados não colidirem.

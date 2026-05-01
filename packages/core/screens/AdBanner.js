@@ -28,15 +28,15 @@ try {
  */
 
 export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
-  const [bannerError, setBannerError] = useState(false);
+  const [visible, setVisible] = useState(true);
   const adUnitId = __DEV__ && SafeTestIds?.BANNER ? SafeTestIds.BANNER : ADMOB_BANNER_ID;
-
-  if (bannerError) {
-    return null; // Se não conseguir carregar o banner, não mostra nada
-  }
 
   // Em ambientes sem módulo nativo (ex.: Expo Go), não tenta renderizar banner.
   if (!SafeBannerAd || !SafeBannerAdSize) {
+    return null;
+  }
+
+  if (!visible) {
     return null;
   }
 
@@ -47,11 +47,12 @@ export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
         size={SafeBannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{ requestNonPersonalizedAdsOnly }}
         onAdFailedToLoad={(error) => {
-          console.warn('[AdMob] Banner falhou a carregar:', error);
-          setBannerError(true);
+          console.warn('[AdMob] Banner falhou a carregar:', error.message ?? error);
+          setVisible(false);
         }}
         onAdLoaded={() => {
-          console.log('[AdMob] Banner carregado');
+          console.log('[AdMob] Banner carregado. unitId:', adUnitId);
+          setVisible(true);
         }}
       />
     </View>

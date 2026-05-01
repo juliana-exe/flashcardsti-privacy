@@ -9,25 +9,28 @@
 //    premium_simulado      — Modo Simulado               R$9,90
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import Constants from 'expo-constants';
 
 import {
   SKU_CUSTOM_CARDS,
   SKU_SIMULADO,
+  SKU_NO_ADS,
   APP_STORAGE_PREFIX,
 } from '@flashcards/app-config';
 
-export { SKU_CUSTOM_CARDS, SKU_SIMULADO };
+export { SKU_CUSTOM_CARDS, SKU_SIMULADO, SKU_NO_ADS };
 
-const SKUS = [SKU_CUSTOM_CARDS, SKU_SIMULADO];
+const SKUS = [SKU_CUSTOM_CARDS, SKU_SIMULADO, SKU_NO_ADS];
 
 const STORAGE_KEY = `${APP_STORAGE_PREFIX}:premium`;
 
-// Detecta se está rodando no Expo Go (sem código nativo compilado)
-const IS_EXPO_GO = Constants.executionEnvironment === 'storeClient'
+// Usa mock em Expo Go ou em qualquer build de desenvolvimento.
+// Google Play Billing só funciona em builds instalados pela Play Store.
+const IS_EXPO_GO = __DEV__
+  || Constants.executionEnvironment === 'storeClient'
   || Constants.appOwnership === 'expo';
 
 // ── Integridade do cache local ───────────────────────────────────────────────
@@ -120,10 +123,11 @@ function usePremiumMock() {
     buying: null,
     purchase,
     restore,
-    getPrice: () => 'R$ 9,90',
+    getPrice: (sku) => sku === SKU_NO_ADS ? 'R$ 6,90' : 'R$ 9,90',
     hasCustomCards: !!owned[SKU_CUSTOM_CARDS],
     hasSimulado:    !!owned[SKU_SIMULADO],
-    hasAnyPremium:  !!owned[SKU_CUSTOM_CARDS] || !!owned[SKU_SIMULADO],
+    hasNoAds:       !!owned[SKU_NO_ADS],
+    hasAnyPremium:  !!owned[SKU_CUSTOM_CARDS] || !!owned[SKU_SIMULADO] || !!owned[SKU_NO_ADS],
   };
 }
 
@@ -133,6 +137,7 @@ function usePremiumReal() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading]   = useState(true);
   const [buying, setBuying]     = useState(null);
+  const iapReadyRef             = useRef(false); // true após initConnection concluído
 
   const markOwned = useCallback(async (sku) => {
     setOwned((prev) => {
@@ -151,8 +156,8 @@ function usePremiumReal() {
       try {
         const iap = await import('react-native-iap');
         const {
-          initConnection, endConnection, getProducts,
-          getPurchaseHistory, getAvailablePurchases, purchaseErrorListener,
+          initConnection, endConnection, fetchProducts,
+          getAvailablePurchases, purchaseErrorListener,
           purchaseUpdatedListener, finishTransaction,
         } = iap;
 
@@ -161,19 +166,30 @@ function usePremiumReal() {
         if (mounted) setOwned({});
 
         await initConnection();
+        iapReadyRef.current = true;
 
         purchaseUpdateSub = purchaseUpdatedListener(async (purchase) => {
-          // Valida todos os campos obrigatórios antes de conceder acesso
+          // rn-iap v14: purchaseState é string enum ('purchased' | 'pending' | 'unknown')
+          // — NÃO mais purchaseStateAndroid numérico (1 = PURCHASED, 2 = PENDING)
+          const isPurchased = purchase?.purchaseState === 'purchased';
+
+          // Valida campos obrigatórios E que a compra está concluída (não pendente)
           const isValid =
             purchase != null &&
+            isPurchased &&
             typeof purchase.productId === 'string' &&
             SKUS.includes(purchase.productId) &&
             (typeof purchase.transactionId === 'string' || typeof purchase.purchaseToken === 'string');
 
           if (isValid) {
-            await finishTransaction({ purchase, isConsumable: false });
+            // Só confirma (acknowledge) quando estado é 'purchased' — janela de 3 dias
+            // começa apenas após transição 'pending' → 'purchased'
+            if (!purchase.isAcknowledgedAndroid) {
+              await finishTransaction({ purchase, isConsumable: false });
+            }
             if (mounted) markOwned(purchase.productId);
           }
+          // Se 'pending': não concede, não confirma — aguarda transição para 'purchased'
           if (mounted) setBuying(null);
         });
 
@@ -184,21 +200,20 @@ function usePremiumReal() {
           if (mounted) setBuying(null);
         });
 
-        const [history, available] = await Promise.all([
-          getPurchaseHistory(),
+        const [available] = await Promise.all([
           getAvailablePurchases(),
         ]);
 
         if (mounted) {
           const restored = {};
-          [...(history ?? []), ...(available ?? [])].forEach((p) => {
+          (available ?? []).forEach((p) => {
             if (SKUS.includes(p.productId)) restored[p.productId] = true;
           });
           setOwned(restored);
           saveLocalPurchases(restored);
         }
 
-        const prods = await getProducts({ skus: SKUS });
+        const prods = await fetchProducts({ skus: SKUS });
         if (mounted) setProducts(prods);
       } catch {
         // Sem conexão ou erro de billing: mantém premium bloqueado até validação online
@@ -209,8 +224,32 @@ function usePremiumReal() {
 
     setup();
 
+    // Play Billing recomenda chamar queryPurchasesAsync ao entrar em foreground
+    // para processar compras feitas fora do app (família, outro dispositivo, etc.)
+    const appStateSub = AppState.addEventListener('change', async (nextState) => {
+      if (nextState !== 'active' || !iapReadyRef.current || !mounted) return;
+      try {
+        const { getAvailablePurchases } = await import('react-native-iap');
+        const available = await getAvailablePurchases();
+        if (!mounted) return;
+        const restored = {};
+        available?.forEach((p) => {
+          if (SKUS.includes(p.productId)) restored[p.productId] = true;
+        });
+        if (Object.keys(restored).length > 0) {
+          setOwned((prev) => {
+            const next = { ...prev, ...restored };
+            saveLocalPurchases(next);
+            return next;
+          });
+        }
+      } catch { /* falha silenciosa — não bloqueia o app */ }
+    });
+
     return () => {
       mounted = false;
+      iapReadyRef.current = false;
+      appStateSub.remove();
       purchaseUpdateSub?.remove();
       purchaseErrorSub?.remove();
       import('react-native-iap').then(({ endConnection }) => endConnection()).catch(() => {});
@@ -221,24 +260,41 @@ function usePremiumReal() {
     if (owned[sku]) return;
     try {
       setBuying(sku);
-      const { requestPurchase } = await import('react-native-iap');
-      await requestPurchase({ skus: [sku] });
+      const iap = await import('react-native-iap');
+
+      // rn-iap v14: fetchProducts antes de comprar é recomendado para garantir
+      // que o billing client tenha o produto em cache (evita erros no Play Billing v5+).
+      if (products.length === 0) {
+        try {
+          const prods = await iap.fetchProducts({ skus: SKUS });
+          setProducts(prods);
+        } catch { /* falha silenciosa — requestPurchase pode funcionar mesmo assim */ }
+      }
+
+      // rn-iap v14: nova assinatura de requestPurchase com { request, type }
+      await iap.requestPurchase({
+        request: { android: { skus: [sku] } },
+        type: 'in-app',
+      });
     } catch (e) {
       if (e?.code !== 'E_USER_CANCELLED') {
         Alert.alert('Erro', e?.message ?? 'Não foi possível iniciar a compra.');
       }
       setBuying(null);
     }
-  }, [owned]);
+  }, [owned, products]);
 
   const restore = useCallback(async () => {
     try {
       setLoading(true);
-      const { getPurchaseHistory } = await import('react-native-iap');
-      const history = await getPurchaseHistory();
+      const { getAvailablePurchases } = await import('react-native-iap');
+      // getAvailablePurchases → queryPurchasesAsync(INAPP): retorna apenas compras
+      // ativas (não consumidas, não reembolsadas). Mais confiável que getPurchaseHistory
+      // para produtos não-consumíveis permanentes.
+      const available = await getAvailablePurchases();
       const restored = { ...owned };
       let count = 0;
-      history?.forEach((p) => {
+      available?.forEach((p) => {
         if (SKUS.includes(p.productId) && !restored[p.productId]) {
           restored[p.productId] = true;
           count++;
@@ -259,7 +315,8 @@ function usePremiumReal() {
 
   const getPrice = (sku) => {
     const p = products.find((x) => x.productId === sku);
-    return p?.localizedPrice ?? 'R$\u00a09,90';
+    const fallback = sku === SKU_NO_ADS ? 'R$\u00a06,90' : 'R$\u00a09,90';
+    return p?.localizedPrice ?? fallback;
   };
 
   return {
@@ -267,7 +324,8 @@ function usePremiumReal() {
     purchase, restore, getPrice,
     hasCustomCards: !!owned[SKU_CUSTOM_CARDS],
     hasSimulado:    !!owned[SKU_SIMULADO],
-    hasAnyPremium:  !!owned[SKU_CUSTOM_CARDS] || !!owned[SKU_SIMULADO],
+    hasNoAds:       !!owned[SKU_NO_ADS],
+    hasAnyPremium:  !!owned[SKU_CUSTOM_CARDS] || !!owned[SKU_SIMULADO] || !!owned[SKU_NO_ADS],
   };
 }
 

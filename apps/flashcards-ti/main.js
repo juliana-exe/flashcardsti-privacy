@@ -53,6 +53,7 @@ import {
   Flame,
   PenLine,
   Timer,
+  CalendarClock,
 } from 'lucide-react-native';
 
 import * as Haptics from 'expo-haptics';
@@ -61,6 +62,9 @@ import * as NavigationBar from 'expo-navigation-bar';
 import { CARDS, BANCAS, MATERIAS } from '@flashcards/data';
 import { usePremium } from '@flashcards/core/hooks/usePremium';
 import { useAdMob } from '@flashcards/core/hooks/useAdMob';
+import { useSRS } from '@flashcards/core/hooks/useSRS';
+import { useDailyStreak } from '@flashcards/core/hooks/useDailyStreak';
+import { useStudyReminder } from '@flashcards/core/hooks/useStudyReminder';
 import PremiumStore from '@flashcards/core/screens/PremiumStore';
 import CustomCards from '@flashcards/core/screens/CustomCards';
 import Simulado from '@flashcards/core/screens/Simulado';
@@ -453,7 +457,7 @@ const TOUR_STEPS = [
   {
     title: 'Marque o que precisa revisar',
     body: 'Deslize para a ESQUERDA (←) se errou ou não tem certeza. Ele volta pro deck para revisar. Use Filtros para focar em uma matéria por vez.',
-    tip: 'Segure a barra de progresso para reiniciar o deck quando quiser começar do zero.',
+    tip: 'Você também pode usar os botões "Revisar" e "Já Sei" no rodapé — útil para quem prefere tocar em vez de deslizar.',
   },
   {
     title: 'Use Filtros para estudar com foco',
@@ -462,8 +466,8 @@ const TOUR_STEPS = [
   },
   {
     title: 'Reinicie o deck a qualquer momento',
-    body: 'Segure (long press) a BARRA DE PROGRESSO por alguns segundos para resetar todos os cards. Perfeito para refazer um deck do zero ou limpar filtros antigos.',
-    tip: 'Isso zera seu progresso apenas no filtro atual — se tiver filtros ativos, só aqueles cards são resetados.',
+    body: 'Segure (long press) a BARRA DE PROGRESSO por alguns segundos para resetar todos os cards. No modo Revisão SRS, o long press encerra a revisão e volta ao deck normal.',
+    tip: 'O reset zera seu progresso apenas no filtro atual — se tiver filtros ativos, só aqueles cards são resetados.',
   },
   {
     title: 'Modo "Só Revisar" — domine suas fraquezas',
@@ -471,13 +475,23 @@ const TOUR_STEPS = [
     tip: 'Estratégia vencedora: estude um deck inteiro, depois use "Só Revisar" para consolidar os erros. Repita até dominar!',
   },
   {
+    title: 'Revisão Espaçada (SRS) — estude de forma científica',
+    body: 'O app usa o algoritmo SM-2 para agendar revisões no momento certo. Quando há cards para revisar, aparece um botão 📅 no topo com a contagem. Toque nele para entrar no modo Revisão e estudar só os cards vencidos.',
+    tip: 'Acertar um card adia a próxima revisão (1 → 6 → 15 → ... dias). Errar reinicia o ciclo. Estude todos os dias para maximizar a retenção!',
+  },
+  {
+    title: 'Sequência diária — mantenha o ritmo',
+    body: 'A cada dia que você estuda, sua sequência (🔥) cresce no topo do app. O app envia um lembrete às 20h caso você ainda não tenha estudado, com mensagem personalizada pela sua sequência.',
+    tip: 'Não quebre a sequência! Estudar 10 minutos por dia todos os dias supera uma maratona de estudo semanal.',
+  },
+  {
     title: 'Embaralhe para variar seu estudo',
     body: 'Toque no ícone de shuffle (↻) no topo para embaralhar os cards. Assim você não decora a ordem — testa memória de verdade.',
     tip: 'Use embaralhe quando já conhecer bem um deck. No início, a ordem pode ajudar a criar contexto.',
   },
   {
-    title: 'Outras funcionalidades premium',
-    body: 'No topo você tem: Simulados (prova real em tempo), Cards Personalizados (adicione seus próprios cards), e Shuffle para embaralhar. Reabra este tour a qualquer hora com long press no título "FLASHCARDS TI".',
+    title: 'Funcionalidades premium',
+    body: 'No topo você tem: Simulados (prova em tempo real), Cards Personalizados (adicione seus próprios cards) e Shuffle. Reabra este tour a qualquer hora com long press no título "FLASHCARDS TI".',
     tip: 'Alguns recursos são premium — estude gratuitamente com os cards fornecidos ou adquira o premium para acesso permanente!',
   },
 ];
@@ -572,6 +586,10 @@ const STORAGE_KEY         = `${APP_STORAGE_PREFIX}:progress`;
 const STORAGE_FILTERS_KEY = `${APP_STORAGE_PREFIX}:filters`;
 const STORAGE_TOUR_KEY    = `${APP_STORAGE_PREFIX}:tour_seen_v1`;
 const STORAGE_SIMULADO_UNLOCK_KEY = `${APP_STORAGE_PREFIX}:simulado_unlocked_until`;
+const STORAGE_NO_ADS_PROMO_KEY   = `${APP_STORAGE_PREFIX}:no_ads_promo_last_shown`;
+const NO_ADS_PROMO_COOLDOWN_MS   = __DEV__ ? 0 : 3 * 24 * 60 * 60 * 1000; // dev: sempre mostra | prod: 3 dias
+const STORAGE_SRS_KEY          = `${APP_STORAGE_PREFIX}:srs_data`;
+const STORAGE_DAILY_STREAK_KEY = `${APP_STORAGE_PREFIX}:daily_streak`;
 
 // ── Utilitário: Fisher-Yates shuffle ─────────────────────────────────────────
 function shuffleArray(arr) {
@@ -598,7 +616,34 @@ function App() {
   const [reviewSnapshot,    setReviewSnapshot]    = useState([]);
   const [reviewQueue,       setReviewQueue]       = useState([]); // fila rotativa do modo Só Revisar
   const [streak,            setStreak]            = useState(0);
+  const [srsMode,           setSrsMode]           = useState(false);
+  const [srsQueue,          setSrsQueue]          = useState([]);
+  const srsInitialCountRef = useRef(0);
+  const srsAlertShownRef   = useRef(false);
   const buttonsAnim = useSharedValue(1);
+
+  // ── SRS (Repetição Espaçada) ──────────────────────────────────────────────
+  const { srsData, updateCard, getDueIds, srsLoaded } = useSRS(STORAGE_SRS_KEY);
+
+  // ── Sequência diária + Notificações ─────────────────────────────────────
+  const { dailyStreak, studiedToday, markStudied, loaded: dailyStreakLoaded } = useDailyStreak(STORAGE_DAILY_STREAK_KEY);
+  const { scheduleReminder } = useStudyReminder();
+
+  const dueCount = useMemo(() => {
+    const now = Date.now();
+    return CARDS.reduce((n, c) => {
+      const e = srsData[c.id];
+      return n + (e && e.nextReview <= now ? 1 : 0);
+    }, 0);
+  }, [srsData]);
+
+  // Agenda/atualiza lembrete diário na primeira abertura (após dados carregados)
+  useEffect(() => {
+    if (!dailyStreakLoaded || !srsLoaded) return;
+    scheduleReminder({ hour: 20, minute: 0, streak: dailyStreak, dueCount });
+  // Só roda uma vez ao carregar — não reagenda a cada swipe
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dailyStreakLoaded, srsLoaded]);
 
   // ── Premium / IAP ─────────────────────────────────────────────────────────
   const premium = usePremium();
@@ -619,6 +664,7 @@ function App() {
   const [showStore,       setShowStore]       = useState(false);
   const [showCustomCards, setShowCustomCards] = useState(false);
   const [showSimulado,    setShowSimulado]    = useState(false);
+  const [showNoAdsPromo,  setShowNoAdsPromo]  = useState(false);
 
   // Verifica se o Simulado foi desbloqueado temporariamente via rewarded ad
   const isSimuladoTempUnlocked = simuladoUnlockedUntil > Date.now();
@@ -654,6 +700,45 @@ function App() {
       setShowStore(true);
     }
   }
+
+  // ── SRS: iniciar / encerrar modo de revisão ────────────────────────────
+  const startSrsMode = useCallback(() => {
+    const dueIds = getDueIds(CARDS.map((c) => c.id));
+    if (dueIds.length === 0) {
+      Alert.alert('Sem revisões hoje', 'Nenhum card agendado para hoje. Continue amanhã!');
+      return;
+    }
+    // Embaralha a fila de revisão
+    const shuffled_ = [...dueIds].sort(() => Math.random() - 0.5);
+    srsInitialCountRef.current = shuffled_.length;
+    setSrsQueue(shuffled_);
+    setSrsMode(true);
+    setReviewOnly(false);
+    setReviewSnapshot([]);
+    setReviewQueue([]);
+  }, [getDueIds]);
+
+  const endSrsMode = useCallback(() => {
+    setSrsMode(false);
+    setSrsQueue([]);
+    srsInitialCountRef.current = 0;
+  }, []);
+
+  // Alerta ao abrir o app se há revisões pendentes
+  useEffect(() => {
+    if (!srsLoaded || srsAlertShownRef.current) return;
+    const dueIds = getDueIds(CARDS.map((c) => c.id));
+    if (dueIds.length === 0) return;
+    srsAlertShownRef.current = true;
+    Alert.alert(
+      '📅 Revisões pendentes',
+      `${dueIds.length} card${dueIds.length > 1 ? 's' : ''} aguarda${dueIds.length > 1 ? 'm' : ''} revisão hoje!`,
+      [
+        { text: 'Depois', style: 'cancel' },
+        { text: 'Revisar agora', onPress: startSrsMode },
+      ],
+    );
+  }, [srsLoaded, getDueIds, startSrsMode]);
 
   const closeTour = useCallback((saveSeen = true) => {
     setShowTour(false);
@@ -728,6 +813,9 @@ function App() {
         }
         if (rawTourSeen !== '1') {
           setShowTour(true);
+          // Primeiro lançamento: adia o App Open em APP_OPEN_MIN_INTERVAL_MS
+          // para que o usuário não seja interrompido por anúncio na primeira abertura.
+          lastAppOpenAtRef.current = Date.now();
         }
         if (rawSimuladoUnlock) {
           const ts = Number(rawSimuladoUnlock);
@@ -788,15 +876,20 @@ function App() {
   }, [shuffled, shuffleOrder, deckBase]);
 
   // Cards ainda não avaliados
+  // Modo SRS: fila de revisões vencidas
+  // Modo Só Revisar: fila rotativa
   // Modo normal: cards sem progresso
-  // Modo Só Revisar: fila rotativa — "Revisar" manda pro final, "Já Sei" remove
   const remaining = useMemo(() => {
+    if (srsMode) {
+      const cardMap = new Map(CARDS.map((c) => [c.id, c]));
+      return srsQueue.map((id) => cardMap.get(id)).filter(Boolean);
+    }
     if (reviewOnly) {
       const cardMap = new Map(filteredCards.map((c) => [c.id, c]));
       return reviewQueue.map((id) => cardMap.get(id)).filter(Boolean);
     }
     return orderedCards.filter((c) => !progress[c.id]);
-  }, [reviewOnly, reviewQueue, filteredCards, orderedCards, progress]);
+  }, [srsMode, srsQueue, reviewOnly, reviewQueue, filteredCards, orderedCards, progress]);
 
   // Stats derivadas do progresso salvo (apenas cards do filtro atual)
   const stats = useMemo(() => {
@@ -834,24 +927,43 @@ function App() {
 
   const handleSwipeRight = useCallback((id) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setProgress((prev) => ({ ...prev, [id]: 'know' }));
+    updateCard(id, true); // SRS: agenda próxima revisão
     setStreak((s) => s + 1);
-    if (reviewOnly) {
-      setReviewQueue((prev) => prev.slice(1));
+    if (!studiedToday) {
+      markStudied().then((newStreak) => {
+        if (newStreak != null) scheduleReminder({ hour: 20, minute: 0, streak: newStreak, dueCount });
+      });
+    }
+    if (srsMode) {
+      setSrsQueue((prev) => prev.slice(1));
+    } else {
+      setProgress((prev) => ({ ...prev, [id]: 'know' }));
+      if (reviewOnly) {
+        setReviewQueue((prev) => prev.slice(1));
+      }
     }
     tryShowInterstitialByCards();
-  }, [reviewOnly, tryShowInterstitialByCards]);
+  }, [srsMode, reviewOnly, tryShowInterstitialByCards, updateCard, studiedToday, markStudied, scheduleReminder, dueCount]);
 
   const handleSwipeLeft = useCallback((id) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    updateCard(id, false); // SRS: agenda para amanhã
     setStreak(0);
-    if (reviewOnly) {
+    if (!studiedToday) {
+      markStudied().then((newStreak) => {
+        if (newStreak != null) scheduleReminder({ hour: 20, minute: 0, streak: newStreak, dueCount });
+      });
+    }
+    if (srsMode) {
+      // Move o card errado para o fim da fila (retry); se for o último, encerra a sessão
+      setSrsQueue((prev) => prev.length > 1 ? [...prev.slice(1), prev[0]] : []);
+    } else if (reviewOnly) {
       setReviewQueue((prev) => prev.length > 1 ? [...prev.slice(1), prev[0]] : prev);
     } else {
       setProgress((prev) => ({ ...prev, [id]: 'review' }));
     }
     tryShowInterstitialByCards();
-  }, [reviewOnly, tryShowInterstitialByCards]);
+  }, [srsMode, reviewOnly, tryShowInterstitialByCards, updateCard, studiedToday, markStudied, scheduleReminder, dueCount]);
 
   const handleReset = useCallback(() => {
     setProgress((prev) => {
@@ -945,10 +1057,12 @@ function App() {
     Haptics.selectionAsync();
   }, [buttonsVisible, buttonsAnim]);
 
-  const isFinished = remaining.length === 0 && orderedCards.length > 0;
-  const noCards    = orderedCards.length === 0;
+  const isFinished = remaining.length === 0 && (srsMode ? srsInitialCountRef.current > 0 : orderedCards.length > 0);
+  const noCards    = !srsMode && orderedCards.length === 0;
   const filtersOn  = bancaFilter.size > 0 || materiaFilter.size > 0 || nivelFilter.size > 0 || reviewOnly;
-  const cardIndex  = orderedCards.length - remaining.length;
+  const cardIndex  = srsMode
+    ? srsInitialCountRef.current - remaining.length
+    : orderedCards.length - remaining.length;
 
   // Pré-carrega e mantém interstitial pronto para exibir somente em momentos naturais.
   useEffect(() => {
@@ -967,15 +1081,24 @@ function App() {
 
     const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
       interstitialReadyRef.current = true;
+      console.log('[AdMob] Interstitial carregado');
     });
 
     const reload = () => {
       interstitialReadyRef.current = false;
       ad.load();
+      // Após fechar o interstitial, verifica se deve sugerir remoção de anúncios
+      AsyncStorage.getItem(STORAGE_NO_ADS_PROMO_KEY).then((raw) => {
+        const last = raw ? Number(raw) : 0;
+        if (Date.now() - last >= NO_ADS_PROMO_COOLDOWN_MS) {
+          setShowNoAdsPromo(true);
+        }
+      }).catch(() => {});
     };
 
     const unsubClosed = ad.addAdEventListener(SafeAdEventType.CLOSED, reload);
-    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, () => {
+    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, (e) => {
+      console.warn('[AdMob] Interstitial falhou a carregar:', e);
       interstitialReadyRef.current = false;
       setTimeout(() => { try { ad.load(); } catch {} }, 30000);
     });
@@ -1030,39 +1153,40 @@ function App() {
     appOpenRef.current = ad;
     appOpenReadyRef.current = false;
 
+    const tryShowAppOpen = () => {
+      const now = Date.now();
+      if (now - lastAppOpenAtRef.current < APP_OPEN_MIN_INTERVAL_MS) return;
+      if (!appOpenReadyRef.current || !appOpenRef.current) return;
+      try {
+        appOpenRef.current.show();
+        lastAppOpenAtRef.current = now;
+      } catch (e) {
+        console.warn('[AdMob] AppOpen show error:', e);
+      }
+    };
+
     const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
       appOpenReadyRef.current = true;
+      // Tenta exibir na primeira vez que o anúncio fica pronto (primeiro lançamento)
+      tryShowAppOpen();
     });
 
     const unsubClosed = ad.addAdEventListener(SafeAdEventType.CLOSED, () => {
       appOpenReadyRef.current = false;
-      // Recarrega para a próxima vez
       ad.load();
     });
 
-    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, () => {
+    const unsubError = ad.addAdEventListener(SafeAdEventType.ERROR, (e) => {
+      console.warn('[AdMob] AppOpen falhou a carregar:', e);
       appOpenReadyRef.current = false;
       setTimeout(() => { try { ad.load(); } catch {} }, 30000);
     });
 
     ad.load();
 
-    // Mostra ao voltar do background (cooldown de 5 min entre exibições)
+    // Mostra ao voltar do background (cooldown entre exibições)
     const sub = AppState.addEventListener('change', (nextState) => {
-      if (
-        nextState === 'active' &&
-        appOpenReadyRef.current &&
-        appOpenRef.current
-      ) {
-        const now = Date.now();
-        if (now - lastAppOpenAtRef.current < APP_OPEN_MIN_INTERVAL_MS) return;
-        try {
-          appOpenRef.current.show();
-          lastAppOpenAtRef.current = now;
-        } catch {
-          // Falha silenciosa
-        }
-      }
+      if (nextState === 'active') tryShowAppOpen();
     });
 
     return () => {
@@ -1187,12 +1311,27 @@ function App() {
             <Text style={styles.headerSub}>Concursos Públicos</Text>
           </TouchableOpacity>
           <View style={styles.headerActions}>
-            {/* Streak */}
-            {streak >= 3 && (
-              <View style={styles.streakBadge}>
-                <Flame color={C.gold} size={14} />
-                <Text style={styles.streakText}>{streak}</Text>
+            {/* Streak Diária (dias consecutivos de estudo) */}
+            {dailyStreak >= 1 && (
+              <View style={[styles.streakBadge, studiedToday && styles.streakBadgeActive]}>
+                <Flame color={studiedToday ? C.neon : C.gold} size={14} />
+                <Text style={[styles.streakText, studiedToday && { color: C.neon }]}>
+                  {dailyStreak}d
+                </Text>
               </View>
+            )}
+            {/* Botão Revisão SRS */}
+            {(dueCount > 0 || srsMode) && (
+              <TouchableOpacity
+                style={[styles.srsHeaderBtn, srsMode && styles.srsHeaderBtnActive]}
+                onPress={srsMode ? endSrsMode : startSrsMode}
+                activeOpacity={0.7}
+              >
+                <CalendarClock color={srsMode ? C.neon : C.purpleLight} size={14} />
+                <Text style={[styles.srsHeaderBadgeText, srsMode && { color: C.purpleLight }]}>
+                  {srsMode ? 'Revisão' : dueCount}
+                </Text>
+              </TouchableOpacity>
             )}
             {/* Simulado */}
             <TouchableOpacity
@@ -1275,23 +1414,33 @@ function App() {
         </View>
 
         {/* ── ANÚNCIO ADMOB ────────────────────────────────────────────── */}
-        {shouldShowAds && <AdBanner requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly} />}
+        {shouldShowAds && !showTour && <AdBanner requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly} />}
 
         {/* ── BARRA DE PROGRESSO DO DECK (long press = reiniciar) ───── */}
         <TouchableOpacity
           activeOpacity={1}
           delayLongPress={700}
           onLongPress={() => {
+            if (srsMode) { endSrsMode(); return; }
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
             handleResetConfirm();
           }}
         >
-          <DeckProgressBar total={orderedCards.length} remaining={remaining.length} fontScale={layout.fontScale} />
+          <DeckProgressBar
+            total={srsMode ? srsInitialCountRef.current : orderedCards.length}
+            remaining={remaining.length}
+            fontScale={layout.fontScale}
+          />
         </TouchableOpacity>
 
         {/* ── FILTROS ATIVOS (pills) — tappable para editar filtro ──────── */}
-        {filtersOn && (
+        {(filtersOn || srsMode) && (
           <View style={styles.activePills}>
+            {srsMode && (
+              <TouchableOpacity style={[styles.pill, styles.pillPurple]} onPress={endSrsMode}>
+                <Text style={[styles.pillText, styles.pillTextPurple]}>📅 Revisão SRS  ✕</Text>
+              </TouchableOpacity>
+            )}
             {reviewOnly && (
               <TouchableOpacity style={[styles.pill, styles.pillRed]} onPress={() => { setReviewOnly(false); setReviewSnapshot([]); setReviewQueue([]); }}>
                 <Text style={[styles.pillText, styles.pillTextRed]}>Só Revisar  ✕</Text>
@@ -1331,8 +1480,12 @@ function App() {
             />
           ) : isFinished ? (
             <EmptyState
-              message={`Deck concluído! 🎯\n${stats.know} acertos · ${stats.review} para revisar`}
-              onReset={handleReset}
+              message={srsMode
+                  ? `Revisões do dia concluídas! 🎯\nVocê revisou ${srsInitialCountRef.current} card${srsInitialCountRef.current > 1 ? 's' : ''} hoje.\nVolte amanhã para as próximas.`
+                  : `Deck concluído! 🎯\n${stats.know} acertos · ${stats.review} para revisar`
+              }
+              onReset={srsMode ? endSrsMode : handleReset}
+              resetLabel={srsMode ? 'Voltar ao Deck' : 'Reiniciar Deck'}
             />
           ) : (
             <>
@@ -1347,7 +1500,7 @@ function App() {
                 onSwipeRight={handleSwipeRight}
                 onSwipeLeft={handleSwipeLeft}
                 index={cardIndex}
-                total={orderedCards.length}
+                total={srsMode ? srsInitialCountRef.current : orderedCards.length}
                 layout={effectiveLayout}
               />
             </>
@@ -1380,6 +1533,48 @@ function App() {
         onToggleNivel={handleToggleNivel}
         onClear={handleClearFilters}
       />
+
+      {/* ── PROMO SEM ANÚNCIOS ─────────────────────────────────────── */}
+      <Modal
+        visible={showNoAdsPromo}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowNoAdsPromo(false)}
+      >
+        <TouchableOpacity
+          style={noAdsPromoStyles.overlay}
+          activeOpacity={1}
+          onPress={() => {
+            setShowNoAdsPromo(false);
+            AsyncStorage.setItem(STORAGE_NO_ADS_PROMO_KEY, String(Date.now())).catch(() => {});
+          }}
+        >
+          <View style={noAdsPromoStyles.sheet}>
+            <Text style={noAdsPromoStyles.emoji}>🚫</Text>
+            <Text style={noAdsPromoStyles.title}>Chega de anúncios?</Text>
+            <Text style={noAdsPromoStyles.desc}>Remova todos os anúncios do app por apenas{' '}<Text style={noAdsPromoStyles.price}>R$ 6,90</Text>{' '}— pagamento único, para sempre.</Text>
+            <TouchableOpacity
+              style={noAdsPromoStyles.btn}
+              onPress={() => {
+                setShowNoAdsPromo(false);
+                AsyncStorage.setItem(STORAGE_NO_ADS_PROMO_KEY, String(Date.now())).catch(() => {});
+                setShowStore(true);
+              }}
+            >
+              <Text style={noAdsPromoStyles.btnText}>Ver oferta</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={noAdsPromoStyles.dismiss}
+              onPress={() => {
+                setShowNoAdsPromo(false);
+                AsyncStorage.setItem(STORAGE_NO_ADS_PROMO_KEY, String(Date.now())).catch(() => {});
+              }}
+            >
+              <Text style={noAdsPromoStyles.dismissText}>Agora não</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       {/* ── PREMIUM STORE ───────────────────────────────────────────── */}
       <Modal visible={showStore} animationType="slide" onRequestClose={() => setShowStore(false)}>
@@ -1448,7 +1643,22 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,215,0,0.35)', borderRadius: 10,
     paddingHorizontal: 8, paddingVertical: 5,
   },
+  streakBadgeActive: {
+    backgroundColor: 'rgba(0,255,65,0.10)',
+    borderColor: 'rgba(0,255,65,0.40)',
+  },
   streakText: { fontSize: 13, fontWeight: '800', color: C.gold },
+  srsHeaderBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: C.purpleDim, borderWidth: 1,
+    borderColor: C.purpleBorder, borderRadius: 10,
+    paddingHorizontal: 8, paddingVertical: 5,
+  },
+  srsHeaderBtnActive: {
+    backgroundColor: 'rgba(123,47,190,0.30)',
+    borderColor: C.purpleLight,
+  },
+  srsHeaderBadgeText: { fontSize: 12, fontWeight: '800', color: C.purpleLight },
   filterBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1857,6 +2067,62 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: C.bg,
     letterSpacing: 0.4,
+  },
+});
+
+const noAdsPromoStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.72)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: C.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: C.purpleBorder,
+    padding: 28,
+    alignItems: 'center',
+    gap: 10,
+  },
+  emoji: { fontSize: 36 },
+  title: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: C.text,
+    textAlign: 'center',
+  },
+  desc: {
+    fontSize: 14,
+    color: C.textDim,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  price: {
+    color: C.purpleLight,
+    fontWeight: '800',
+  },
+  btn: {
+    marginTop: 8,
+    width: '100%',
+    backgroundColor: C.purpleDim,
+    borderWidth: 1,
+    borderColor: C.purpleBorder,
+    borderRadius: 14,
+    paddingVertical: 15,
+    alignItems: 'center',
+  },
+  btnText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: C.purpleLight,
+    letterSpacing: 0.3,
+  },
+  dismiss: { paddingVertical: 10 },
+  dismissText: {
+    fontSize: 13,
+    color: C.textMuted,
   },
 });
 
