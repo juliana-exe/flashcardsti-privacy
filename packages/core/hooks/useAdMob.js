@@ -12,14 +12,32 @@ try {
 }
 
 // Configuração base do Google Mobile Ads
-// ⚠️  Mude para false antes de publicar!
+// Em produção, __DEV__ é false, então o app usará IDs reais em vez de test IDs.
 const UMP_DEBUG = __DEV__;
 
-const ADMOB_APP_ID = 'ca-app-pub-9089334074832265~4644504975'; // App ID real
-const ADMOB_BANNER_ID = 'ca-app-pub-9089334074832265/3397806258'; // banner_home_nonpremium
-const ADMOB_INTERSTITIAL_ID = 'ca-app-pub-9089334074832265/7133884596'; // interstitial_deck_concluido_nonpremium
-const ADMOB_APP_OPEN_ID = 'ca-app-pub-9089334074832265/5032647086'; // app_open_abertura
-const ADMOB_REWARDED_ID = 'ca-app-pub-9089334074832265/2633502422'; // rewarded_simulado
+// Test IDs (Google-provided) — usados apenas em desenvolvimento
+const TEST_ADS = {
+  APP_ID: 'ca-app-pub-3940256099942544~3347511713',
+  BANNER_ID: 'ca-app-pub-3940256099942544/6300978111',
+  INTERSTITIAL_ID: 'ca-app-pub-3940256099942544/1033173712',
+  APP_OPEN_ID: 'ca-app-pub-3940256099942544/3419835294',
+  REWARDED_ID: 'ca-app-pub-3940256099942544/5224354917',
+};
+
+// IDs reais do publisher (produção)
+const PROD_ADS = {
+  APP_ID: 'ca-app-pub-9089334074832265~4644504975',
+  BANNER_ID: 'ca-app-pub-9089334074832265/3397806258',
+  INTERSTITIAL_ID: 'ca-app-pub-9089334074832265/7133884596',
+  APP_OPEN_ID: 'ca-app-pub-9089334074832265/5032647086',
+  REWARDED_ID: 'ca-app-pub-9089334074832265/2633502422',
+};
+
+const ADMOB_APP_ID = __DEV__ ? TEST_ADS.APP_ID : PROD_ADS.APP_ID;
+const ADMOB_BANNER_ID = __DEV__ ? TEST_ADS.BANNER_ID : PROD_ADS.BANNER_ID;
+const ADMOB_INTERSTITIAL_ID = __DEV__ ? TEST_ADS.INTERSTITIAL_ID : PROD_ADS.INTERSTITIAL_ID;
+const ADMOB_APP_OPEN_ID = __DEV__ ? TEST_ADS.APP_OPEN_ID : PROD_ADS.APP_OPEN_ID;
+const ADMOB_REWARDED_ID = __DEV__ ? TEST_ADS.REWARDED_ID : PROD_ADS.REWARDED_ID;
 
 export { ADMOB_APP_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID, ADMOB_APP_OPEN_ID, ADMOB_REWARDED_ID };
 

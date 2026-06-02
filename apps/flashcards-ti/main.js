@@ -1297,7 +1297,7 @@ function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="light-content" />
       <SafeAreaView style={styles.root}>
 
         {/* ── HEADER ──────────────────────────────────────────────────── */}
