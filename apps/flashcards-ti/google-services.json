@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "499824193239",
+    "project_id": "flashcards-ti",
+    "storage_bucket": "flashcards-ti.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:499824193239:android:bbe460f83bd315a1fbca92",
+        "android_client_info": {
+          "package_name": "com.dev.flashcardsti"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCGnP4nEozYImW6cYvu42tx0F7wW86XcU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

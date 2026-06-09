@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, View } from 'react-native';
 import { ADMOB_BANNER_ID } from '../hooks/useAdMob';
 
 let SafeMobileAds = null;
@@ -28,31 +28,72 @@ try {
  */
 
 export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
-  const [visible, setVisible] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
+  const bannerRef = useRef(null);
+  const retryTimerRef = useRef(null);
   const adUnitId = __DEV__ && SafeTestIds?.BANNER ? SafeTestIds.BANNER : ADMOB_BANNER_ID;
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios') {
+      return undefined;
+    }
+
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        bannerRef.current?.load?.();
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, []);
 
   // Em ambientes sem módulo nativo (ex.: Expo Go), não tenta renderizar banner.
   if (!SafeBannerAd || !SafeBannerAdSize) {
     return null;
   }
 
-  if (!visible) {
-    return null;
-  }
+  const scheduleRetry = () => {
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+    }
+
+    retryTimerRef.current = setTimeout(() => {
+      setReloadKey((value) => value + 1);
+    }, 30000);
+  };
 
   return (
-    <View style={{ alignItems: 'center', marginVertical: 8 }}>
+    <View style={{ alignItems: 'center', marginVertical: 8, minHeight: 50 }}>
       <SafeBannerAd
+        key={reloadKey}
+        ref={bannerRef}
         unitId={adUnitId}
         size={SafeBannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{ requestNonPersonalizedAdsOnly }}
         onAdFailedToLoad={(error) => {
           console.warn('[AdMob] Banner falhou a carregar:', error.message ?? error);
-          setVisible(false);
+          scheduleRetry();
         }}
         onAdLoaded={() => {
+          if (retryTimerRef.current) {
+            clearTimeout(retryTimerRef.current);
+            retryTimerRef.current = null;
+          }
           console.log('[AdMob] Banner carregado. unitId:', adUnitId);
-          setVisible(true);
+        }}
+        onAdImpression={() => {
+          console.log('[AdMob] Banner impression. unitId:', adUnitId);
+        }}
+        onPaid={(event) => {
+          console.log('[AdMob] Banner paid event:', event);
         }}
       />
     </View>

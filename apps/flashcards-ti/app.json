@@ -23,6 +23,7 @@
         "backgroundColor": "#0D0D0D"
       },
       "package": "com.dev.flashcardsti",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 23,
       "permissions": [
         "com.google.android.gms.permission.AD_ID",
@@ -62,7 +63,9 @@
           "iosAppId": "ca-app-pub-9089334074832265~4644504975",
           "userTrackingUsageDescription": "A opção de rastreamento permite nos oferecer anúncios mais relevantes"
         }
-      ]
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/analytics"
     ],
     "extra": {
       "eas": {

@@ -62,6 +62,8 @@ import * as NavigationBar from 'expo-navigation-bar';
 import { CARDS, BANCAS, MATERIAS } from '@flashcards/data';
 import { usePremium } from '@flashcards/core/hooks/usePremium';
 import { useAdMob } from '@flashcards/core/hooks/useAdMob';
+import { useAdFrequencyTracker, adTrackers } from '@flashcards/core/hooks/adFrequencyTracker';
+import { createAdValidation, logAdStatus } from '@flashcards/core/hooks/adExpiryValidator';
 import { useSRS } from '@flashcards/core/hooks/useSRS';
 import { useDailyStreak } from '@flashcards/core/hooks/useDailyStreak';
 import { useStudyReminder } from '@flashcards/core/hooks/useStudyReminder';
@@ -119,9 +121,10 @@ try {
   SafeRewardedAd = null;
 }
 
-const INTERSTITIAL_MIN_INTERVAL_MS = 4 * 60 * 1000;
+// REMOVED: Agora usando frequencyConfig dinâmico do Firebase em useAdMob()
+// const INTERSTITIAL_MIN_INTERVAL_MS = 4 * 60 * 1000;  ← usar frequencyConfig.interstitial_min_interval_ms
+// const APP_OPEN_MIN_INTERVAL_MS = 5 * 60 * 1000;      ← usar frequencyConfig.app_open_min_interval_ms
 const INTERSTITIAL_CARD_INTERVAL = 15;
-const APP_OPEN_MIN_INTERVAL_MS = 5 * 60 * 1000;
 const REWARDED_UNLOCK_DURATION_MS = 60 * 60 * 1000; // 1 hora
 
 // CARDS, BANCAS e MATERIAS são importados de ./data.js
@@ -637,6 +640,17 @@ function App() {
     }, 0);
   }, [srsData]);
 
+  // Debug: log quando frequency config é carregado
+  useEffect(() => {
+    if (frequencyConfigLoaded) {
+      console.log('[AdOptimization] Frequency config carregado:', {
+        interstitialMinInterval,
+        appOpenMinInterval,
+        maxInterstitialsPerDay,
+      });
+    }
+  }, [frequencyConfigLoaded, interstitialMinInterval, appOpenMinInterval, maxInterstitialsPerDay]);
+
   // Agenda/atualiza lembrete diário na primeira abertura (após dados carregados)
   useEffect(() => {
     if (!dailyStreakLoaded || !srsLoaded) return;
@@ -647,13 +661,28 @@ function App() {
 
   // ── Premium / IAP ─────────────────────────────────────────────────────────
   const premium = usePremium();
-  const { interstitialAdId, appOpenAdId, rewardedAdId, consentResolved, canRequestAds, requestNonPersonalizedAdsOnly } = useAdMob();
+  const { 
+    interstitialAdId, appOpenAdId, rewardedAdId, consentResolved, canRequestAds, requestNonPersonalizedAdsOnly,
+    frequencyConfig, frequencyConfigLoaded 
+  } = useAdMob();
   const shouldShowAds = consentResolved && canRequestAds && !premium.loading && !premium.hasAnyPremium;
+  
+  // Valores dinâmicos de frequency capping (do Firebase Remote Config, com fallback)
+  const interstitialMinInterval = frequencyConfig?.interstitial_min_interval_ms || 300000; // 5 min
+  const appOpenMinInterval = frequencyConfig?.app_open_min_interval_ms || 600000; // 10 min
+  const maxInterstitialsPerDay = frequencyConfig?.max_interstitials_per_day || 5;
   const interstitialRef = useRef(null);
   const interstitialReadyRef = useRef(false);
   const lastInterstitialAtRef = useRef(0);
   const interstitialShownForCompletionRef = useRef(false);
   const cardsSinceLastAdRef = useRef(0);
+  
+  // Frequency tracking para respeitar limites diários de interstitials
+  const interstitialTracker = useAdFrequencyTracker('INTERSTITIAL', maxInterstitialsPerDay);
+  
+  // Ad expiry validation
+  const interstitialValidationRef = useRef(null);
+  
   const appOpenRef = useRef(null);
   const appOpenReadyRef = useRef(false);
   const lastAppOpenAtRef = useRef(0);
@@ -913,17 +942,31 @@ function App() {
     cardsSinceLastAdRef.current += 1;
     if (cardsSinceLastAdRef.current < INTERSTITIAL_CARD_INTERVAL) return;
     const now = Date.now();
-    if (now - lastInterstitialAtRef.current < INTERSTITIAL_MIN_INTERVAL_MS) return;
+    if (now - lastInterstitialAtRef.current < interstitialMinInterval) return;
     const ad = interstitialRef.current;
     if (!ad || !interstitialReadyRef.current) return;
-    try {
-      ad.show();
-      cardsSinceLastAdRef.current = 0;
-      lastInterstitialAtRef.current = now;
-    } catch {
-      // Falha silenciosa
-    }
-  }, [shouldShowAds]);
+    
+    // Verificar frequency cap diário
+    interstitialTracker.canShow().then(async (canShow) => {
+      if (!canShow) {
+        console.log('[AdFrequency] Limite de interstitials atingido hoje');
+        return;
+      }
+      
+      try {
+        ad.show();
+        cardsSinceLastAdRef.current = 0;
+        lastInterstitialAtRef.current = now;
+        
+        // Registrar exibição no tracker
+        await interstitialTracker.recordShow();
+        const status = await interstitialTracker.getStatus();
+        console.log('[AdFrequency] Interstitial:', status);
+      } catch {
+        // Falha silenciosa
+      }
+    }).catch(console.error);
+  }, [shouldShowAds, interstitialMinInterval, interstitialTracker]);
 
   const handleSwipeRight = useCallback((id) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -1078,14 +1121,25 @@ function App() {
     });
     interstitialRef.current = ad;
     interstitialReadyRef.current = false;
+    interstitialValidationRef.current = createAdValidation('INTERSTITIAL');
 
     const unsubLoaded = ad.addAdEventListener(SafeAdEventType.LOADED, () => {
       interstitialReadyRef.current = true;
+      
+      // Validação de expiração: se ad expirou, recarregar
+      if (interstitialValidationRef.current?.isExpired?.()) {
+        console.log('[AdExpiry] Interstitial expirou, recarregando');
+        ad.load();
+        return;
+      }
+      
       console.log('[AdMob] Interstitial carregado');
+      logAdStatus('INTERSTITIAL', interstitialValidationRef.current);
     });
 
     const reload = () => {
       interstitialReadyRef.current = false;
+      interstitialValidationRef.current = createAdValidation('INTERSTITIAL');
       ad.load();
       // Após fechar o interstitial, verifica se deve sugerir remoção de anúncios
       AsyncStorage.getItem(STORAGE_NO_ADS_PROMO_KEY).then((raw) => {
@@ -1124,19 +1178,30 @@ function App() {
     if (!shouldShowAds || interstitialShownForCompletionRef.current) return;
 
     const now = Date.now();
-    if (now - lastInterstitialAtRef.current < INTERSTITIAL_MIN_INTERVAL_MS) return;
+    if (now - lastInterstitialAtRef.current < interstitialMinInterval) return;
 
     const interstitial = interstitialRef.current;
     if (!interstitial || !interstitialReadyRef.current) return;
 
-    try {
-      interstitial.show();
-      interstitialShownForCompletionRef.current = true;
-      lastInterstitialAtRef.current = now;
-    } catch {
-      // Falha silenciosa: usuário segue sem bloqueio de fluxo.
-    }
-  }, [isFinished, shouldShowAds]);
+    // Verificar frequency cap diário antes de exibir
+    interstitialTracker.canShow().then(async (canShow) => {
+      if (!canShow) {
+        console.log('[AdFrequency] Limite de interstitials atingido hoje (ao concluir deck)');
+        return;
+      }
+
+      try {
+        interstitial.show();
+        interstitialShownForCompletionRef.current = true;
+        lastInterstitialAtRef.current = now;
+        
+        // Registrar exibição no tracker
+        await interstitialTracker.recordShow();
+      } catch {
+        // Falha silenciosa: usuário segue sem bloqueio de fluxo.
+      }
+    }).catch(console.error);
+  }, [isFinished, shouldShowAds, interstitialMinInterval, interstitialTracker]);
 
   // ── App Open Ad: exibe ao voltar ao foreground (1x por sessão) ────────────
   useEffect(() => {
@@ -1155,7 +1220,7 @@ function App() {
 
     const tryShowAppOpen = () => {
       const now = Date.now();
-      if (now - lastAppOpenAtRef.current < APP_OPEN_MIN_INTERVAL_MS) return;
+      if (now - lastAppOpenAtRef.current < appOpenMinInterval) return;
       if (!appOpenReadyRef.current || !appOpenRef.current) return;
       try {
         appOpenRef.current.show();
@@ -1197,7 +1262,7 @@ function App() {
       appOpenRef.current = null;
       appOpenReadyRef.current = false;
     };
-  }, [shouldShowAds, appOpenAdId, requestNonPersonalizedAdsOnly]);
+  }, [shouldShowAds, appOpenAdId, requestNonPersonalizedAdsOnly, appOpenMinInterval]);
 
   // ── Rewarded Ad: pré-carrega para desbloquear Simulado por 1h ────────────
   useEffect(() => {

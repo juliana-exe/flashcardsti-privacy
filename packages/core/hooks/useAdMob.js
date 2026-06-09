@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAdFrequencyConfig } from './useAdFrequencyConfig';
 
 let SafeMobileAds = null;
 let SafeAdsConsent = null;
@@ -47,6 +48,9 @@ export function useAdMob() {
   const [canRequestAds, setCanRequestAds] = useState(true);
   // Mantemos não personalizado por padrão por segurança regulatória.
   const [requestNonPersonalizedAdsOnly, setRequestNonPersonalizedAdsOnly] = useState(true);
+
+  // Carregar configuração de frequency capping do Firebase (com fallback)
+  const frequencyConfig = useAdFrequencyConfig();
 
   useEffect(() => {
     let isMounted = true;
@@ -142,5 +146,9 @@ export function useAdMob() {
     appOpenAdId: ADMOB_APP_OPEN_ID,
     rewardedAdId: ADMOB_REWARDED_ID,
     appId: ADMOB_APP_ID,
+    // Frequency capping configuration (A/B test via Firebase Remote Config)
+    frequencyConfig: frequencyConfig.config,
+    frequencyConfigLoaded: frequencyConfig.loaded,
+    frequencyConfigSource: frequencyConfig.source,
   };
 }
