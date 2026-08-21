@@ -17,6 +17,7 @@ import * as Haptics from 'expo-haptics';
 import { CARDS, BANCAS, MATERIAS } from '@flashcards/data';
 import C from '@flashcards/theme';
 import { APP_STORAGE_PREFIX } from '@flashcards/app-config';
+import AdBanner from './AdBanner';
 
 const HISTORY_KEY = `${APP_STORAGE_PREFIX}:simulado_history`;
 const MAX_HISTORY  = 50;
@@ -133,7 +134,13 @@ function HistoryDetail({ entry, onBack }) {
 }
 
 // ── HistoryList ───────────────────────────────────────────────────────────────
-function HistoryList({ history, onSelectEntry }) {
+function HistoryList({
+  history,
+  onSelectEntry,
+  shouldShowAds = false,
+  requestNonPersonalizedAdsOnly = true,
+  bannerHistoryAdUnitId = null,
+}) {
   const BAR_H   = 60;
   const total   = history.length;
   const aprovs  = history.filter(e => e.total > 0 && (e.acertos / e.total) >= 0.7).length;
@@ -214,6 +221,13 @@ function HistoryList({ history, onSelectEntry }) {
         </View>
       )}
 
+      {shouldShowAds && (
+        <AdBanner
+          adUnitId={bannerHistoryAdUnitId}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+        />
+      )}
+
       {/* ── Lista ─────────────────────────────────────────── */}
       <Text style={sr.secLabel}>HISTÓRICO COMPLETO · {total} SIMULADO{total > 1 ? 'S' : ''}</Text>
 
@@ -259,7 +273,15 @@ function HistoryList({ history, onSelectEntry }) {
 }
 
 // ── SimuladoResult ────────────────────────────────────────────────────────────
-function SimuladoResult({ result, onRestart, onClose, onShowHistory }) {
+function SimuladoResult({
+  result,
+  onRestart,
+  onClose,
+  onShowHistory,
+  shouldShowAds = false,
+  requestNonPersonalizedAdsOnly = true,
+  bannerResultAdUnitId = null,
+}) {
   const pct       = result.total > 0 ? Math.round((result.acertos / result.total) * 100) : 0;
   const nota      = result.total > 0 ? ((result.acertos / result.total) * 10).toFixed(1) : '0.0';
   const grade     = gradeOf(pct);
@@ -304,6 +326,13 @@ function SimuladoResult({ result, onRestart, onClose, onShowHistory }) {
           </View>
         );
       })}
+
+      {shouldShowAds && (
+        <AdBanner
+          adUnitId={bannerResultAdUnitId}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+        />
+      )}
 
       <TouchableOpacity style={sr.btnPrimary} onPress={onRestart} activeOpacity={0.85}>
         <Shuffle color={C.bg} size={16} />
@@ -440,7 +469,13 @@ function SimuladoQuestion({ card, index, total, timer, onAcerto, onErro }) {
 }
 
 // ── Principal ─────────────────────────────────────────────────────────────────
-export default function Simulado({ onClose }) {
+export default function Simulado({
+  onClose,
+  shouldShowAds = false,
+  requestNonPersonalizedAdsOnly = true,
+  bannerResultAdUnitId = null,
+  bannerHistoryAdUnitId = null,
+}) {
   const [screen,        setScreen] = useState('config');
   const [history,       setHistory] = useState([]);
   const [selectedEntry, setEntry]  = useState(null);
@@ -623,6 +658,9 @@ export default function Simulado({ onClose }) {
           onRestart={() => setScreen('config')}
           onClose={onClose}
           onShowHistory={() => setScreen('history')}
+          shouldShowAds={shouldShowAds}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          bannerResultAdUnitId={bannerResultAdUnitId}
         />
       )}
 
@@ -630,6 +668,9 @@ export default function Simulado({ onClose }) {
         <HistoryList
           history={history}
           onSelectEntry={e => { setEntry(e); setScreen('historyDetail'); }}
+          shouldShowAds={shouldShowAds}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          bannerHistoryAdUnitId={bannerHistoryAdUnitId}
         />
       )}
 

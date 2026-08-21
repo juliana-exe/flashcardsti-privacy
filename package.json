@@ -11,6 +11,7 @@
     "ti": "cd apps/flashcards-ti          && expo start --port 8083",
     "ti:android": "cd apps/flashcards-ti          && expo run:android -p 8083",
     "ti:build:android": "cd apps/flashcards-ti          && npx eas build -p android --profile production",
+    "ti:submit:android": "cd apps/flashcards-ti          && npx eas submit -p android --profile production --latest",
     "direito": "cd apps/flashcards-direito     && expo start",
     "medicina": "cd apps/flashcards-medicina    && expo start",
     "enfermagem": "cd apps/flashcards-enfermagem  && expo start",

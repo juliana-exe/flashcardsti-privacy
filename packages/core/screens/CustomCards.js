@@ -26,6 +26,7 @@ import * as Haptics from 'expo-haptics';
 
 import C from '@flashcards/theme';
 import { APP_STORAGE_PREFIX } from '@flashcards/app-config';
+import AdBanner from './AdBanner';
 
 const DECKS_KEY = `${APP_STORAGE_PREFIX}:custom_decks`;
 const CARDS_KEY = `${APP_STORAGE_PREFIX}:custom_cards`;
@@ -552,7 +553,18 @@ function DeckScreen({ deck, cards, onBack, onAddCard, onEditCard, onDeleteCard, 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Lista de decks (tela inicial do recurso)
 // ─────────────────────────────────────────────────────────────────────────────
-function DeckListScreen({ decks, cards, onOpenDeck, onCreateDeck, onDeckOptions, onImport, onClose }) {
+function DeckListScreen({
+  decks,
+  cards,
+  onOpenDeck,
+  onCreateDeck,
+  onDeckOptions,
+  onImport,
+  onClose,
+  shouldShowAds = false,
+  requestNonPersonalizedAdsOnly = true,
+  bannerDeckListAdUnitId = null,
+}) {
   const [newName,    setNewName]  = useState('');
   const [showCreate, setCreate]   = useState(false);
 
@@ -608,6 +620,13 @@ function DeckListScreen({ decks, cards, onOpenDeck, onCreateDeck, onDeckOptions,
           );
         })}
 
+        {shouldShowAds && (
+          <AdBanner
+            adUnitId={bannerDeckListAdUnitId}
+            requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          />
+        )}
+
         {showCreate && (
           <View style={cs.createRow}>
             <TextInput
@@ -642,7 +661,12 @@ function DeckListScreen({ decks, cards, onOpenDeck, onCreateDeck, onDeckOptions,
 // ─────────────────────────────────────────────────────────────────────────────
 //  Componente principal exportado
 // ─────────────────────────────────────────────────────────────────────────────
-export default function CustomCards({ onClose }) {
+export default function CustomCards({
+  onClose,
+  shouldShowAds = false,
+  requestNonPersonalizedAdsOnly = true,
+  bannerDeckListAdUnitId = null,
+}) {
   const [decks,        setDecks]        = useState([]);
   const [cards,        setCards]        = useState([]);
   const [loaded,       setLoaded]       = useState(false);
@@ -793,6 +817,9 @@ export default function CustomCards({ onClose }) {
           onDeckOptions={(deck) => setDeckAction(deck)}
           onImport={() => setShowImport(true)}
           onClose={onClose}
+          shouldShowAds={shouldShowAds}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          bannerDeckListAdUnitId={bannerDeckListAdUnitId}
         />
       )}
 

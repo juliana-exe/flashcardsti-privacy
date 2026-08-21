@@ -3,13 +3,16 @@ import { useAdFrequencyConfig } from './useAdFrequencyConfig';
 
 let SafeMobileAds = null;
 let SafeAdsConsent = null;
+let SafeAdsConsentStatus = null;
 try {
   const mod = require('react-native-google-mobile-ads');
   SafeMobileAds = mod?.default ?? mod?.MobileAds ?? null;
   SafeAdsConsent = mod?.AdsConsent ?? null;
+  SafeAdsConsentStatus = mod?.AdsConsentStatus ?? null;
 } catch (_) {
   SafeMobileAds = null;
   SafeAdsConsent = null;
+  SafeAdsConsentStatus = null;
 }
 
 // Configuração base do Google Mobile Ads
@@ -86,8 +89,13 @@ export function useAdMob() {
             if (typeof info?.canRequestAds === 'boolean') {
               canRequest = info.canRequestAds;
             }
-            // status 2 = NOT_REQUIRED, 3 = OBTAINED → permite ads personalizados
-            if (info?.status === 2 || info?.status === 3 || info?.status === 4) {
+            // O SDK retorna strings como NOT_REQUIRED / OBTAINED.
+            // Quando o consentimento não é exigido ou já foi obtido, podemos
+            // permitir anúncios personalizados.
+            if (
+              info?.status === SafeAdsConsentStatus?.NOT_REQUIRED ||
+              info?.status === SafeAdsConsentStatus?.OBTAINED
+            ) {
               nonPersonalizedOnly = false;
             }
           }

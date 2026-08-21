@@ -27,11 +27,16 @@ try {
  * ⚠️ Configure o BANNER_ID com seu ID real do AdMob
  */
 
-export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
+export default function AdBanner({
+  requestNonPersonalizedAdsOnly = true,
+  adUnitId = ADMOB_BANNER_ID,
+}) {
   const [reloadKey, setReloadKey] = useState(0);
   const bannerRef = useRef(null);
   const retryTimerRef = useRef(null);
-  const adUnitId = __DEV__ && SafeTestIds?.BANNER ? SafeTestIds.BANNER : ADMOB_BANNER_ID;
+  const resolvedAdUnitId = __DEV__ && SafeTestIds?.BANNER
+    ? SafeTestIds.BANNER
+    : (adUnitId || ADMOB_BANNER_ID);
 
   useEffect(() => {
     if (Platform.OS !== 'ios') {
@@ -75,7 +80,7 @@ export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
       <SafeBannerAd
         key={reloadKey}
         ref={bannerRef}
-        unitId={adUnitId}
+        unitId={resolvedAdUnitId}
         size={SafeBannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{ requestNonPersonalizedAdsOnly }}
         onAdFailedToLoad={(error) => {
@@ -87,10 +92,10 @@ export default function AdBanner({ requestNonPersonalizedAdsOnly = true }) {
             clearTimeout(retryTimerRef.current);
             retryTimerRef.current = null;
           }
-          console.log('[AdMob] Banner carregado. unitId:', adUnitId);
+          console.log('[AdMob] Banner carregado. unitId:', resolvedAdUnitId);
         }}
         onAdImpression={() => {
-          console.log('[AdMob] Banner impression. unitId:', adUnitId);
+          console.log('[AdMob] Banner impression. unitId:', resolvedAdUnitId);
         }}
         onPaid={(event) => {
           console.log('[AdMob] Banner paid event:', event);

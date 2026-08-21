@@ -72,7 +72,7 @@ import CustomCards from '@flashcards/core/screens/CustomCards';
 import Simulado from '@flashcards/core/screens/Simulado';
 import AdBanner from '@flashcards/core/screens/AdBanner';
 import C from '@flashcards/theme';
-import { APP_STORAGE_PREFIX } from '@flashcards/app-config';
+import { APP_STORAGE_PREFIX, ADMOB_BANNER_IDS } from '@flashcards/app-config';
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DIMENSÕES & TEMA
@@ -1479,7 +1479,12 @@ function App() {
         </View>
 
         {/* ── ANÚNCIO ADMOB ────────────────────────────────────────────── */}
-        {shouldShowAds && !showTour && <AdBanner requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly} />}
+        {shouldShowAds && !showTour && (
+          <AdBanner
+            adUnitId={ADMOB_BANNER_IDS.HOME}
+            requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          />
+        )}
 
         {/* ── BARRA DE PROGRESSO DO DECK (long press = reiniciar) ───── */}
         <TouchableOpacity
@@ -1648,12 +1653,23 @@ function App() {
 
       {/* ── FLASHCARDS PERSONALIZADOS ────────────────────────────────── */}
       <Modal visible={showCustomCards} animationType="slide" onRequestClose={() => setShowCustomCards(false)}>
-        <CustomCards onClose={() => setShowCustomCards(false)} />
+        <CustomCards
+          onClose={() => setShowCustomCards(false)}
+          shouldShowAds={shouldShowAds}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          bannerDeckListAdUnitId={ADMOB_BANNER_IDS.CUSTOM_CARDS}
+        />
       </Modal>
 
       {/* ── MODO SIMULADO ────────────────────────────────────────────── */}
       <Modal visible={showSimulado} animationType="slide" onRequestClose={() => setShowSimulado(false)}>
-        <Simulado onClose={() => setShowSimulado(false)} />
+        <Simulado
+          onClose={() => setShowSimulado(false)}
+          shouldShowAds={shouldShowAds}
+          requestNonPersonalizedAdsOnly={requestNonPersonalizedAdsOnly}
+          bannerResultAdUnitId={ADMOB_BANNER_IDS.SIMULADO_RESULT}
+          bannerHistoryAdUnitId={ADMOB_BANNER_IDS.SIMULADO_HISTORY}
+        />
       </Modal>
 
       {/* ── TOUR GUIADO ──────────────────────────────────────────────── */}
