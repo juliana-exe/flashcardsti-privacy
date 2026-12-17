@@ -55,7 +55,7 @@
 
     <h1>Seguranca dos Dados</h1>
     <span class="badge">FlashCards TI - Concursos Publicos</span>
-    <p class="updated">Ultima atualizacao: 30 de abril de 2026</p>
+    <p class="updated">Ultima atualizacao: 16 de dezembro de 2026</p>
 
     <div class="highlight">
       <strong>Resumo:</strong> O FlashCards TI funciona principalmente offline para estudo,
@@ -84,9 +84,9 @@
         <tr><td>Arquivos e documentos</td><td class="no">Nao</td><td class="no">Nao</td></tr>
         <tr><td>Calendario</td><td class="no">Nao</td><td class="no">Nao</td></tr>
         <tr><td>Contatos</td><td class="no">Nao</td><td class="no">Nao</td></tr>
-        <tr><td>Atividade do app (anuncios)</td><td class="third">Limitado por terceiros</td><td class="third">Limitado por terceiros</td></tr>
+        <tr><td>Atividade no app (interacoes, telas, anuncios)</td><td class="yes">Sim (Firebase Analytics e AdMob)</td><td class="third">Com provedores Google</td></tr>
         <tr><td>Navegacao na Web</td><td class="no">Nao</td><td class="no">Nao</td></tr>
-        <tr><td>Desempenho do app</td><td class="third">Limitado por terceiros</td><td class="third">Limitado por terceiros</td></tr>
+        <tr><td>Diagnostico e desempenho do app</td><td class="yes">Sim (Firebase e AdMob)</td><td class="third">Com provedores Google</td></tr>
         <tr><td>Identificadores do dispositivo (ex.: AD_ID)</td><td class="yes">Sim</td><td class="third">Com parceiros de ads</td></tr>
       </tbody>
     </table>
@@ -105,6 +105,8 @@
     <h2>Servicos de terceiros utilizados</h2>
     <ul>
       <li><strong>Google Mobile Ads (AdMob):</strong> exibicao e medicao de anuncios.</li>
+      <li><strong>Google Analytics for Firebase:</strong> metricas agregadas de uso do app.</li>
+      <li><strong>Firebase Remote Config:</strong> ajustes remotos de configuracao (ex.: frequencia de anuncios).</li>
       <li><strong>Google Play Billing:</strong> compra/restauracao de recursos premium.</li>
       <li><strong>Google Play Services:</strong> recursos da plataforma Android.</li>
     </ul>
@@ -115,6 +117,8 @@
       <li><strong>android.permission.POST_NOTIFICATIONS</strong> - lembretes de estudo.</li>
       <li><strong>android.permission.RECEIVE_BOOT_COMPLETED</strong> - reagendar lembretes apos reinicio.</li>
       <li><strong>android.permission.VIBRATE</strong> - feedback de notificacao.</li>
+      <li><strong>android.permission.INTERNET</strong> - anuncios, metricas e compras.</li>
+      <li><strong>com.android.vending.BILLING</strong> - compras no Google Play.</li>
     </ul>
 
     <h2>Praticas de seguranca</h2>
@@ -134,7 +138,7 @@
     <h2>Contato</h2>
     <p>
       Em caso de duvidas sobre seguranca e privacidade, entre em contato:
-      <a href="mailto:flashcardsti.app@gmail.com">flashcardsti.app@gmail.com</a>
+      <a href="mailto:flashticoncursos@gmail.com">flashticoncursos@gmail.com</a>
     </p>
 
     <footer>
